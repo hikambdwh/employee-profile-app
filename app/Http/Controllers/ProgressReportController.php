@@ -177,8 +177,7 @@ class ProgressReportController extends Controller
             ")
             ->orderBy(
                 'sources.source'
-            )
-            ->get();
+            )->where('active', 1)->get();
 
         /*
          * ============================================================
@@ -218,6 +217,7 @@ class ProgressReportController extends Controller
                         )
                         ->hrComplete()
                         ->employeeDataComplete()
+                        ->where('active', 1)
                         ->count();
 
                     /*
@@ -390,8 +390,7 @@ class ProgressReportController extends Controller
             )
             ->orderBy(
                 'pics.name'
-            )
-            ->get();
+            )->where('active', 1)->get();
 
         /*
         * Jumlah employee complete per PIC.
@@ -407,6 +406,7 @@ class ProgressReportController extends Controller
                 'pic_nip, COUNT(*) AS completed_count'
             )
             ->groupBy('pic_nip')
+            ->where('active', 1)
             ->get()
             ->mapWithKeys(
                 fn($row) => [
@@ -708,8 +708,7 @@ class ProgressReportController extends Controller
                 )
                 ->orderBy(
                     'business_units.business_unit_name'
-                )
-                ->get();
+                )->where('active', 1)->get();
         }
 
         /*
@@ -774,7 +773,7 @@ class ProgressReportController extends Controller
                 )
                 ->orderBy(
                     'departments.department_name'
-                )
+                )->where('active', 1)
                 ->get();
         }
 
@@ -818,8 +817,7 @@ class ProgressReportController extends Controller
                 ) AS completed_fields
                 ",
                     $fieldBindings
-                )
-                ->get();
+                )->where('active', 1)->get();
         }
 
         /*
@@ -841,6 +839,7 @@ class ProgressReportController extends Controller
              */
                 $completedQuery =
                     employee_details::query()
+                    ->where('active', 1)
                     ->whereHas(
                         'sourceData',
                         function ($query) use ($source) {
@@ -1258,6 +1257,7 @@ class ProgressReportController extends Controller
      */
         $groupQuery =
             employee_details::query()
+            ->where('active', 1)
             ->whereHas(
                 'sourceData',
                 function ($query) use ($source) {
@@ -1508,6 +1508,7 @@ class ProgressReportController extends Controller
      */
         $sourceQuery =
             employee_details::query()
+            ->where('active', 1)
             ->whereHas(
                 'sourceData',
                 function ($query) use ($source) {

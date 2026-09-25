@@ -1,8 +1,8 @@
 <x-layout :title="$title">
     <x-app-shell title="Progress Report" subtitle="Monitor field-level employee profile completion by source.">
         {{-- Table --}}
-        <section class="minimal-card overflow-hidden">
-            <div class="border-b border-slate-200 px-5 py-4">
+        <section class="overflow-hidden minimal-card">
+            <div class="px-5 py-4 border-b border-slate-200">
                 <h2 class="text-sm font-bold text-slate-900">
                     Completion by Source
                 </h2>
@@ -11,13 +11,10 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[950px]
                            table-auto text-left">
-                    <thead class="border-b border-stone-200
-                               bg-stone-50/90 text-center">
+                    <thead class="text-center border-b border-stone-200 bg-stone-50/90">
                         <tr>
                             <th
-                                class="w-16 px-4 py-3 text-center
-                                       text-xs font-bold
-                                       text-slate-500">
+                                class="w-16 px-4 py-3 text-xs font-bold text-center text-slate-500">
                                 No.
                             </th>
 
@@ -58,8 +55,7 @@
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-stone-100
-                               bg-white">
+                    <tbody class="bg-white divide-y divide-stone-100">
                         @forelse ($progressReports as $report)
                             @php
                                 $percentage = min(max((float) $report['percentage'], 0), 100);
@@ -99,7 +95,7 @@
                                 ]) }}';
                             }"
                                 tabindex="0" role="link"
-                                class="cursor-pointer transition-colors hover:bg-slate-200 focus:bg-kanmo-50/60 focus:outline-none">
+                                class="transition-colors cursor-pointer hover:bg-slate-200 focus:bg-kanmo-50/60 focus:outline-none">
                                 <td class="px-4 py-3 text-center">
                                     <span class="items-center px-2 text-xs font-bold text-slate-600">
                                         {{ $loop->iteration }}
@@ -108,32 +104,28 @@
 
                                 <td class="px-2 py-1">
                                     <span
-                                        class="text-sm font-semibold
-                                               text-slate-900">
+                                        class="text-sm font-semibold text-slate-900">
                                         {{ $report['source'] }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 text-center py-1">
+                                <td class="px-2 py-1 text-center">
                                     <span
-                                        class="text-sm font-semibold
-                                               text-slate-700">
+                                        class="text-sm font-semibold text-slate-700">
                                         {{ number_format($report['headcount'], 0, ',', '.') }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 text-center py-1">
+                                <td class="px-2 py-1 text-center">
                                     <span
-                                        class="text-sm font-bold
-                                               text-emerald-600">
+                                        class="text-sm font-bold text-emerald-600">
                                         {{ number_format($report['completed'], 0, ',', '.') }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 text-center py-1">
+                                <td class="px-2 py-1 text-center">
                                     <span
-                                        class="text-sm font-bold
-                                               text-rose-600">
+                                        class="text-sm font-bold text-rose-600">
                                         {{ number_format($report['not_completed'], 0, ',', '.') }}
                                     </span>
                                 </td>
@@ -141,9 +133,7 @@
                                 <td class="px-2 py-1">
                                     <div class="min-w-[280px]">
                                         <div
-                                            class="mb-2 flex
-                                                   items-center
-                                                   justify-between gap-4">
+                                            class="flex items-center justify-between gap-4 mb-2">
                                             <span
                                                 class="text-sm
                                                        font-extrabold
@@ -159,9 +149,7 @@
                                             </span>
                                         </div>
 
-                                        <div class="h-2 overflow-hidden
-                                                   rounded-full
-                                                   bg-stone-200"
+                                        <div class="h-2 overflow-hidden rounded-full bg-stone-200"
                                             role="progressbar" aria-valuemin="0" aria-valuemax="100"
                                             aria-valuenow="{{ $percentage }}">
                                             <div class="h-full rounded-full
@@ -181,8 +169,7 @@
                         @empty
                             <tr>
                                 <td colspan="6"
-                                    class="px-6 py-16 text-center
-                                           text-sm text-slate-500">
+                                    class="px-6 py-16 text-sm text-center text-slate-500">
                                     Source data is not available.
                                 </td>
                             </tr>
@@ -190,57 +177,44 @@
                     </tbody>
 
                     @if ($progressReports->isNotEmpty())
-                        <tfoot class="border-t-2 border-stone-200
-                                   bg-stone-50">
+                        <tfoot class="border-t-2 border-stone-200 bg-stone-50">
                             <tr>
                                 <td colspan="2"
-                                    class="px-4 py-4 text-sm
-                                           font-extrabold
-                                           text-slate-900">
+                                    class="px-4 py-4 text-sm font-extrabold text-slate-900">
                                     TOTAL
                                 </td>
 
                                 <td
-                                    class="px-4 py-4 text-sm
-                                           font-extrabold
-                                           text-slate-900 text-center">
+                                    class="px-4 py-4 text-sm font-extrabold text-center text-slate-900">
                                     {{ number_format($totalHeadcount, 0, ',', '.') }}
                                 </td>
 
-                                <td class="px-4 py-4 text-sm text-center font-extrabold text-emerald-600">
+                                <td class="px-4 py-4 text-sm font-extrabold text-center text-emerald-600">
                                     {{ number_format($totalCompletedEmployees, 0, ',', '.') }}
                                 </td>
 
-                                <td class="px-4 py-4 text-sm text-center font-extrabold text-rose-600">
+                                <td class="px-4 py-4 text-sm font-extrabold text-center text-rose-600">
                                     {{ number_format($totalNotCompletedEmployees, 0, ',', '.') }}
                                 </td>
 
                                 <td class="px-4 py-4">
                                     <div class="min-w-[280px]">
                                         <div
-                                            class="mb-2 flex
-                                                   items-center
-                                                   justify-between">
+                                            class="flex items-center justify-between mb-2">
                                             <span
-                                                class="text-base
-                                                       font-extrabold
-                                                       text-kanmo-600">
+                                                class="text-base font-extrabold text-kanmo-600">
                                                 {{ number_format($totalPercentage, 2, ',', '.') }}%
                                             </span>
 
                                             <span
-                                                class="text-xs
-                                                       text-slate-500">
+                                                class="text-xs text-slate-500">
                                                 Overall
                                             </span>
                                         </div>
 
                                         <div
-                                            class="h-2 overflow-hidden
-                                                   rounded-full
-                                                   bg-stone-200">
-                                            <div class="h-full rounded-full
-                                                       bg-kanmo-500"
+                                            class="h-2 overflow-hidden rounded-full bg-stone-200">
+                                            <div class="h-full rounded-full bg-kanmo-500"
                                                 style="width:
                                                     {{ min($totalPercentage, 100) }}%">
                                             </div>
@@ -257,8 +231,8 @@
         {{-- ============================================================
      PROGRESS BY PIC
 ============================================================ --}}
-        <section class="minimal-card mt-10 overflow-hidden">
-            <div class="border-b border-slate-200 px-5 py-4">
+        <section class="mt-10 overflow-hidden minimal-card">
+            <div class="px-5 py-4 border-b border-slate-200">
                 <h2 class="text-sm font-bold text-slate-900">
                     Completion by PIC
                 </h2>
@@ -272,11 +246,9 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[1000px]
                    table-auto text-left">
-                    <thead class="border-b border-stone-200
-                       bg-stone-50/90 text-center">
+                    <thead class="text-center border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th class="w-16 px-4 py-3
-                               text-xs font-bold text-slate-500">
+                            <th class="w-16 px-4 py-3 text-xs font-bold text-slate-500">
                                 No.
                             </th>
 
@@ -313,7 +285,7 @@
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-stone-100 bg-white">
+                    <tbody class="bg-white divide-y divide-stone-100">
                         @forelse ($picProgressReports as $report)
                             @php
                                 $percentage = min(max((float) $report['percentage'], 0), 100);
@@ -349,13 +321,11 @@
                                 $picInitial = $report['nip'] ? strtoupper(substr(trim($picName), 0, 1)) : '?';
                             @endphp
 
-                            <tr class="transition-colors
-                               hover:bg-kanmo-50/40">
+                            <tr class="transition-colors hover:bg-kanmo-50/40">
                                 {{-- No --}}
                                 <td class="px-4 py-3 text-center">
                                     <span
-                                        class="text-xs font-bold
-                                       text-slate-600">
+                                        class="text-xs font-bold text-slate-600">
                                         {{ $loop->iteration }}
                                     </span>
                                 </td>
@@ -364,32 +334,21 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
                                         <div
-                                            class="flex h-10 w-10
-                                           shrink-0 items-center
-                                           justify-center rounded-xl
-                                           bg-kanmo-50 text-sm
-                                           font-extrabold
-                                           text-kanmo-600
-                                           ring-1 ring-inset
-                                           ring-kanmo-100">
+                                            class="flex items-center justify-center w-10 h-10 text-sm font-extrabold shrink-0 rounded-xl bg-kanmo-50 text-kanmo-600 ring-1 ring-inset ring-kanmo-100">
                                             {{ $picInitial }}
                                         </div>
 
                                         <div class="min-w-0">
                                             <p
-                                                class="truncate text-sm
-                                               font-semibold
-                                               text-slate-900">
+                                                class="text-sm font-semibold truncate text-slate-900">
                                                 {{ $picName }}
                                             </p>
 
                                             @if ($report['nip'])
                                                 <div
-                                                    class="mt-1 flex
-                                                   items-center gap-2">
+                                                    class="flex items-center gap-2 mt-1">
                                                     <span
-                                                        class="text-xs
-                                                       text-slate-400">
+                                                        class="text-xs text-slate-400">
                                                         NIP
                                                     </span>
 
@@ -405,9 +364,7 @@
                                                 </div>
                                             @else
                                                 <p
-                                                    class="mt-1 text-xs
-                                                   font-semibold
-                                                   text-rose-500">
+                                                    class="mt-1 text-xs font-semibold text-rose-500">
                                                     Employee belum memiliki PIC
                                                 </p>
                                             @endif
@@ -417,25 +374,19 @@
 
                                 {{-- Headcount --}}
                                 <td
-                                    class="px-4 py-3 text-center
-                                   text-sm font-semibold
-                                   text-slate-700">
+                                    class="px-4 py-3 text-sm font-semibold text-center text-slate-700">
                                     {{ number_format($report['headcount'], 0, ',', '.') }}
                                 </td>
 
                                 {{-- Completed --}}
                                 <td
-                                    class="px-4 py-3 text-center
-                                   text-sm font-bold
-                                   text-emerald-600">
+                                    class="px-4 py-3 text-sm font-bold text-center text-emerald-600">
                                     {{ number_format($report['completed'], 0, ',', '.') }}
                                 </td>
 
                                 {{-- Not completed --}}
                                 <td
-                                    class="px-4 py-3 text-center
-                                   text-sm font-bold
-                                   text-rose-600">
+                                    class="px-4 py-3 text-sm font-bold text-center text-rose-600">
                                     {{ number_format($report['not_completed'], 0, ',', '.') }}
                                 </td>
 
@@ -443,8 +394,7 @@
                                 <td class="px-4 py-3">
                                     <div class="min-w-[280px]">
                                         <div
-                                            class="mb-2 flex items-center
-                                           justify-between gap-4">
+                                            class="flex items-center justify-between gap-4 mb-2">
                                             <span
                                                 class="text-sm font-extrabold
                                                {{ $progressMeta['text'] }}">
@@ -458,9 +408,7 @@
                                             </span>
                                         </div>
 
-                                        <div class="h-2 overflow-hidden
-                                           rounded-full
-                                           bg-stone-200"
+                                        <div class="h-2 overflow-hidden rounded-full bg-stone-200"
                                             role="progressbar" aria-valuemin="0" aria-valuemax="100"
                                             aria-valuenow="{{ $percentage }}">
                                             <div class="h-full rounded-full
@@ -493,8 +441,7 @@
                         @empty
                             <tr>
                                 <td colspan="6"
-                                    class="px-6 py-16 text-center
-                                   text-sm text-slate-500">
+                                    class="px-6 py-16 text-sm text-center text-slate-500">
                                     PIC data is not available.
                                 </td>
                             </tr>
@@ -503,64 +450,46 @@
 
                     @if ($picProgressReports->isNotEmpty())
                         <tfoot
-                            class="border-t-2
-                           border-stone-200
-                           bg-stone-50">
+                            class="border-t-2 border-stone-200 bg-stone-50">
                             <tr>
                                 <td colspan="2"
-                                    class="px-4 py-4
-                                   text-sm font-extrabold
-                                   text-slate-900">
+                                    class="px-4 py-4 text-sm font-extrabold text-slate-900">
                                     TOTAL
                                 </td>
 
                                 <td
-                                    class="px-4 py-4 text-center
-                                   text-sm font-extrabold
-                                   text-slate-900">
+                                    class="px-4 py-4 text-sm font-extrabold text-center text-slate-900">
                                     {{ number_format($totalPicHeadcount, 0, ',', '.') }}
                                 </td>
 
                                 <td
-                                    class="px-4 py-4 text-center
-                                   text-sm font-extrabold
-                                   text-emerald-600">
+                                    class="px-4 py-4 text-sm font-extrabold text-center text-emerald-600">
                                     {{ number_format($totalPicCompletedEmployees, 0, ',', '.') }}
                                 </td>
 
                                 <td
-                                    class="px-4 py-4 text-center
-                                   text-sm font-extrabold
-                                   text-rose-600">
+                                    class="px-4 py-4 text-sm font-extrabold text-center text-rose-600">
                                     {{ number_format($totalPicNotCompletedEmployees, 0, ',', '.') }}
                                 </td>
 
                                 <td class="px-4 py-4">
                                     <div class="min-w-[280px]">
                                         <div
-                                            class="mb-2 flex
-                                           items-center
-                                           justify-between">
+                                            class="flex items-center justify-between mb-2">
                                             <span
-                                                class="text-base
-                                               font-extrabold
-                                               text-kanmo-600">
+                                                class="text-base font-extrabold text-kanmo-600">
                                                 {{ number_format($totalPicPercentage, 2, ',', '.') }}%
                                             </span>
 
                                             <span
-                                                class="text-xs
-                                               text-slate-500">
+                                                class="text-xs text-slate-500">
                                                 Overall
                                             </span>
                                         </div>
 
                                         <div
-                                            class="h-2 overflow-hidden
-                                           rounded-full
-                                           bg-stone-200">
-                                            <div class="h-full rounded-full
-                                               bg-kanmo-500"
+                                            class="h-2 overflow-hidden rounded-full bg-stone-200">
+                                            <div class="h-full rounded-full bg-kanmo-500"
                                                 style="width:
                                             {{ min($totalPicPercentage, 100) }}%">
                                             </div>

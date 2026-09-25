@@ -194,7 +194,7 @@ class DashboardController extends Controller
          * - Tabel employee.
          */
         $filterQuery =
-            employee_details::query();
+            employee_details::query()->where('active', 1);
 
         /*
          * ============================================================
