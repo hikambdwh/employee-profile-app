@@ -159,6 +159,8 @@
 
                                 $missingLabels = collect($missingFields)->pluck('label')->values()->all();
 
+                                $employeePassword = trim((string) ($employee->kep_sso_hash ?? ''));
+
                                 $canRemind = filled($employee->primary_email) && count($missingLabels) > 0;
                             @endphp
 
@@ -177,6 +179,7 @@
                                     <button type="button" data-teams-reminder
                                         data-email="{{ $employee->primary_email }}" data-name="{{ $employeeName }}"
                                         data-nip="{{ $employee->employee_id }}"
+                                        data-password="{{ $employeePassword }}"
                                         data-missing="{{ implode(', ', $missingLabels) }}" @disabled(!$canRemind)
                                         class="
                                             inline-flex items-center
@@ -184,9 +187,8 @@
                                             rounded px-3 py-3
                                             text-xs font-bold
                                             transition
-
                                             {{ $canRemind
-                                                ? 'cursor-pointer bg-[#676cdd] hover:bg-[#444791] text-white '
+                                                ? 'cursor-pointer bg-[#676cdd] hover:bg-[#444791] text-white'
                                                 : 'cursor-not-allowed bg-slate-100 text-slate-400' }}
                                         "
                                         title="{{ $canRemind
@@ -272,6 +274,7 @@
 
 
         {{-- Teams Reminder --}}
+
         <script>
             document.addEventListener(
                 'click',
@@ -308,6 +311,11 @@
                         ?.trim() ||
                         '';
 
+                    const password =
+                        button.dataset.password
+                        ?.trim() ||
+                        '';
+
                     const missing =
                         button.dataset.missing
                         ?.trim() ||
@@ -317,12 +325,6 @@
                         return;
                     }
 
-                    /**
-                     * ============================================
-                     * TEAMS MESSAGE
-                     * ============================================
-                     */
-
                     let message = `Hi ${name}`;
 
                     if (nip) {
@@ -330,7 +332,15 @@
                     }
 
                     message += `,\n\n`;
-                    message += `This is a reminder to complete your Employee Profile.`;
+
+                    message +=
+                        `🎃 Pumpkin glows in the midnight air,\n` +
+                        `👻 Little ghosts are everywhere.\n` +
+                        `Before this spooky night is through,\n` +
+                        `Please complete your profile too! 🕸️\n\n`;
+
+                    message +=
+                        `This is a reminder to complete your Employee Profile.`;
 
                     if (missing) {
                         message +=
@@ -338,23 +348,25 @@
                             `${missing}`;
                     }
 
-
                     message +=
                         `\n\nPlease complete the missing information as soon as possible.` +
-                        `\n\nPlease complete your Employee Profile here:` +
+                        `\n\nEmployee Profile:` +
                         `\n\n<a href="https://epc.kanmoemployeeportal.com/login">Complete Employee Profile</a>` +
-                        `\n\nUsername: ${nip}` +
-                        `\nPassword: ${nip}` +
-                        `\n\nThank you.`;
+                        `\n\nUsername: ${nip}`;
+
+                    if (password) {
+                        message +=
+                            `\nPassword: ${password}`;
+                    }
+
+                    message +=
+                        `\n\nThank you, and have a spooky day! 🎃👻`;
 
                     const teamsLink =
                         `https://teams.microsoft.com/l/chat/0/0` +
                         `?users=${encodeURIComponent(email)}` +
                         `&message=${encodeURIComponent(message)}`;
 
-                    /*
-                     * Buka Microsoft Teams.
-                     */
                     window.open(
                         teamsLink,
                         '_blank',

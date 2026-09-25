@@ -520,16 +520,17 @@ class EmployeeExcelImportController extends Controller
             $validated['after_id'] ?? 0
         );
 
-        /*
-     * Turunkan menjadi 20 jika 50 masih terasa lama.
-     */
         $limit = 50;
 
+        /*
+     * Tambahkan kep_sso_hash.
+     */
         $employees = employee_details::query()
             ->select([
                 'id',
                 'employee_id',
                 'display_name',
+                'kep_sso_hash',
             ])
             ->where('active', 1)
             ->whereNotNull('employee_id')
@@ -539,15 +540,13 @@ class EmployeeExcelImportController extends Controller
             ->limit($limit)
             ->get();
 
-        /*
-     * Tidak ada data tersisa.
-     */
         if ($employees->isEmpty()) {
             return response()->json([
                 'done' => true,
                 'processed' => 0,
                 'created' => 0,
                 'updated' => 0,
+                'skipped' => 0,
                 'after_id' => $afterId,
             ]);
         }
@@ -562,17 +561,26 @@ class EmployeeExcelImportController extends Controller
             ->values();
 
         /*
-     * Ambil users yang sudah ada dalam satu query.
-     * Ini menghindari satu SELECT untuk setiap employee.
+     * Ambil seluruh akun yang sudah ada
+     * dalam satu query.
      */
         $existingUsers = User::query()
-            ->whereIn('employee_id', $employeeIds)
+            ->whereIn(
+                'employee_id',
+                $employeeIds
+            )
             ->get()
-            ->keyBy('employee_id');
+            ->keyBy(
+                fn(User $user): string =>
+                trim((string) $user->employee_id)
+            );
 
         $newUsers = [];
+
         $created = 0;
         $updated = 0;
+        $skipped = 0;
+
         $now = now();
 
         foreach ($employees as $employee) {
@@ -581,6 +589,37 @@ class EmployeeExcelImportController extends Controller
             );
 
             if ($employeeId === '') {
+                $skipped++;
+
+                continue;
+            }
+
+            /*
+         * Password sekarang berasal dari
+         * employee_details.kep_sso_hash.
+         */
+            $kepSsoHash = trim(
+                (string) $employee->kep_sso_hash
+            );
+
+            /*
+         * Jangan membuat akun apabila
+         * KEP SSO Hash belum tersedia.
+         */
+            if (
+                $kepSsoHash === ''
+                || in_array(
+                    strtoupper($kepSsoHash),
+                    [
+                        '-',
+                        '--',
+                        'N/A',
+                    ],
+                    true
+                )
+            ) {
+                $skipped++;
+
                 continue;
             }
 
@@ -597,11 +636,46 @@ class EmployeeExcelImportController extends Controller
             );
 
             /*
-         * Akun sudah ada: hanya update ketika nama berubah.
+         * =====================================================
+         * ACCOUNT SUDAH ADA
+         * =====================================================
          */
             if ($existingUser) {
-                if ($existingUser->name !== $displayName) {
-                    $existingUser->name = $displayName;
+                $changed = false;
+
+                /*
+             * Update nama bila berubah.
+             */
+                if (
+                    $existingUser->name
+                    !== $displayName
+                ) {
+                    $existingUser->name =
+                        $displayName;
+
+                    $changed = true;
+                }
+
+                /*
+             * Sinkronkan password dengan kep_sso_hash.
+             *
+             * Hash::check() mengecek apakah nilai
+             * kep_sso_hash saat ini sama dengan
+             * password yang pernah kita hash sebelumnya.
+             */
+                if (
+                    !Hash::check(
+                        $kepSsoHash,
+                        $existingUser->password
+                    )
+                ) {
+                    $existingUser->password =
+                        Hash::make($kepSsoHash);
+
+                    $changed = true;
+                }
+
+                if ($changed) {
                     $existingUser->save();
 
                     $updated++;
@@ -611,23 +685,50 @@ class EmployeeExcelImportController extends Controller
             }
 
             /*
-         * Akun baru dikumpulkan terlebih dahulu,
-         * kemudian dimasukkan dengan satu query insert.
+         * =====================================================
+         * ACCOUNT BARU
+         * =====================================================
          */
             $newUsers[] = [
-                'employee_id' => $employeeId,
-                'name' => $displayName,
-                'role' => 'employee',
-                'password' => Hash::make($employeeId),
-                'created_at' => $now,
-                'updated_at' => $now,
+                'employee_id' =>
+                $employeeId,
+
+                'name' =>
+                $displayName,
+
+                'role' =>
+                'employee',
+
+                /*
+             * Sebelumnya:
+             *
+             * Hash::make($employeeId)
+             *
+             * Sekarang:
+             */
+                'password' =>
+                Hash::make($kepSsoHash),
+
+                'created_at' =>
+                $now,
+
+                'updated_at' =>
+                $now,
             ];
         }
 
+        /*
+     * Insert seluruh account baru
+     * dalam satu query.
+     */
         if ($newUsers !== []) {
-            User::query()->insert($newUsers);
+            User::query()->insert(
+                $newUsers
+            );
 
-            $created = count($newUsers);
+            $created = count(
+                $newUsers
+            );
         }
 
         $lastId = (int) $employees
@@ -635,11 +736,23 @@ class EmployeeExcelImportController extends Controller
             ->id;
 
         return response()->json([
-            'done' => $employees->count() < $limit,
-            'processed' => $employees->count(),
-            'created' => $created,
-            'updated' => $updated,
-            'after_id' => $lastId,
+            'done' =>
+            $employees->count() < $limit,
+
+            'processed' =>
+            $employees->count(),
+
+            'created' =>
+            $created,
+
+            'updated' =>
+            $updated,
+
+            'skipped' =>
+            $skipped,
+
+            'after_id' =>
+            $lastId,
         ]);
     }
 }

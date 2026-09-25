@@ -1593,6 +1593,11 @@ class HrFormController extends Controller
     private function eligibleEmployeesQuery(
         array $config
     ) {
+        /*
+     * ============================================================
+     * BASE QUERY
+     * ============================================================
+     */
         $query =
             DB::table(
                 $config['employee_table']
@@ -1627,7 +1632,16 @@ class HrFormController extends Controller
                 )
             );
 
-
+        /*
+     * ============================================================
+     * EMPTY VALUES
+     * ============================================================
+     *
+     * Contoh:
+     * -
+     * --
+     * N/A
+     */
         $emptyValues =
             collect(
                 config(
@@ -1637,45 +1651,102 @@ class HrFormController extends Controller
             )
             ->filter(
                 fn($value): bool =>
-                is_string(
-                    $value
-                )
-                    && trim(
-                        $value
-                    ) !== ''
+                is_string($value)
+                    && trim($value) !== ''
             )
             ->map(
                 fn(string $value): string =>
                 strtoupper(
-                    trim(
-                        $value
-                    )
+                    trim($value)
                 )
             )
             ->values()
             ->all();
 
+        /*
+     * ============================================================
+     * EMPLOYMENT INFO FIELDS
+     * ============================================================
+     *
+     * Ini field HR / OD.
+     */
+        $employmentFields =
+            $this->editableFields();
 
+        /*
+     * ============================================================
+     * PERSONAL INFO FIELDS
+     * ============================================================
+     *
+     * Ini field yang harus dilengkapi employee.
+     */
+        $personalFields =
+            collect(
+                config(
+                    'employee.employee_required_fields',
+                    []
+                )
+            )
+            ->filter(
+                fn($field): bool =>
+                is_string($field)
+                    && trim($field) !== ''
+            )
+            ->unique()
+            ->values()
+            ->all();
+
+        /*
+     * ============================================================
+     * GABUNGKAN KEDUANYA
+     * ============================================================
+     *
+     * Employee akan tampil apabila:
+     *
+     * Employment Info incomplete
+     * OR
+     * Personal Info incomplete
+     */
+        $fieldsToCheck =
+            collect(
+                array_merge(
+                    $employmentFields,
+                    $personalFields
+                )
+            )
+            ->filter(
+                fn($field): bool =>
+                is_string($field)
+                    && trim($field) !== ''
+            )
+            ->unique()
+            ->values()
+            ->all();
+
+        /*
+     * ============================================================
+     * CHECK INCOMPLETE FIELD
+     * ============================================================
+     */
         $query->where(
             function (
                 $missingFieldsQuery
             ) use (
+                $fieldsToCheck,
                 $emptyValues
             ): void {
                 foreach (
-                    $this->editableFields()
+                    $fieldsToCheck
                     as $field
                 ) {
                     $qualifiedColumn =
-                        'e.'
-                        . $field;
+                        'e.' . $field;
 
                     $sqlColumn =
                         'e.'
                         . $this->quoteIdentifier(
                             $field
                         );
-
 
                     $missingFieldsQuery
                         ->orWhere(
@@ -1686,10 +1757,18 @@ class HrFormController extends Controller
                                 $sqlColumn,
                                 $emptyValues
                             ): void {
+                                /*
+                             * NULL dianggap kosong.
+                             */
                                 $fieldQuery
                                     ->whereNull(
                                         $qualifiedColumn
                                     )
+
+                                    /*
+                                 * Empty string / whitespace
+                                 * dianggap kosong.
+                                 */
                                     ->orWhereRaw(
                                         'TRIM(CAST('
                                             . $sqlColumn
@@ -1697,7 +1776,15 @@ class HrFormController extends Controller
                                         ['']
                                     );
 
-
+                                /*
+                             * Placeholder seperti:
+                             *
+                             * -
+                             * --
+                             * N/A
+                             *
+                             * juga dianggap kosong.
+                             */
                                 if (
                                     $emptyValues
                                     !== []
@@ -1714,7 +1801,6 @@ class HrFormController extends Controller
                                             )
                                         );
 
-
                                     $fieldQuery
                                         ->orWhereRaw(
                                             'UPPER(TRIM(CAST('
@@ -1730,7 +1816,6 @@ class HrFormController extends Controller
                 }
             }
         );
-
 
         return $query;
     }
