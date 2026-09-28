@@ -1462,6 +1462,33 @@ class ProgressReportController extends Controller
             'WAREHOUSE',
         ];
 
+        $excludedReminderNips = [
+            '6056',
+            '12131',
+            '15201',
+            '1',
+            '1644',
+            '3712',
+            '4',
+            '2',
+            '6628',
+            '14',
+            '12777',
+            '3474',
+            '41',
+            '8350',
+            '2253',
+            '22682',
+            '18048',
+            '18314',
+            '19003',
+            '20794',
+            '20809',
+            '21038',
+            '21180',
+            '23752',
+        ];
+
         abort_unless(
             in_array(
                 $source,
@@ -1502,13 +1529,23 @@ class ProgressReportController extends Controller
         );
 
         /*
-     * ============================================================
-     * BASE SOURCE QUERY
-     * ============================================================
-     */
+        * ============================================================
+        * BASE SOURCE QUERY
+        * ============================================================
+        */
         $sourceQuery =
             employee_details::query()
             ->where('active', 1)
+
+            /*
+            * Petinggi / employee tertentu tidak perlu
+            * menerima reminder Employee Profile.
+            */
+            ->whereNotIn(
+                'employee_id',
+                $excludedReminderNips
+            )
+
             ->whereHas(
                 'sourceData',
                 function ($query) use ($source) {

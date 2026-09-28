@@ -8,6 +8,12 @@
 
 
     @php
+        /*
+    |--------------------------------------------------------------------------
+    | Organization field
+    |--------------------------------------------------------------------------
+    */
+
         $businessUnitFieldName = 'business_unit_org_element_1';
 
         $departmentFieldName = 'department_org_element_2';
@@ -18,27 +24,121 @@
 
         $initialDepartmentOptions = $departmentsByBusinessUnit[$selectedBusinessUnit] ?? [];
 
-        $allFields = collect($groups)->flatMap(fn(array $group) => $group['fields']);
+        /*
+    |--------------------------------------------------------------------------
+    | Required Personal Info
+    |--------------------------------------------------------------------------
+    */
 
-        $totalFields = $allFields->count();
+        $employeeRequiredFields = $employeeRequiredFields ?? config('employee.employee_required_fields', []);
 
-        $completedFields = $allFields
-            ->filter(function (array $field) use ($employeeData): bool {
+        $employeeRequiredFields = collect($employeeRequiredFields)
+            ->filter(fn($field) => is_string($field) && trim($field) !== '')
+            ->unique()
+            ->values()
+            ->all();
+
+        $isEmployeeRequired = fn(string $field): bool => in_array($field, $employeeRequiredFields, true);
+
+        /*
+    |--------------------------------------------------------------------------
+    | Empty Values
+    |--------------------------------------------------------------------------
+    */
+
+        $progressEmptyValues = collect(config('employee.empty_values', []))
+            ->map(fn($value) => strtoupper(trim((string) $value)))
+            ->filter()
+            ->values()
+            ->all();
+
+        $hasProgressValue = function (mixed $value) use ($progressEmptyValues): bool {
+            if ($value === null) {
+                return false;
+            }
+
+            $value = trim((string) $value);
+
+            if ($value === '') {
+                return false;
+            }
+
+            return !in_array(strtoupper($value), $progressEmptyValues, true);
+        };
+
+        /*
+    |--------------------------------------------------------------------------
+    | Employment Progress
+    |--------------------------------------------------------------------------
+    */
+
+        $employmentFields = collect($groups)->flatMap(fn(array $group) => $group['fields'])->values();
+
+        $employmentTotalFields = $employmentFields->count();
+
+        $employmentCompletedFields = $employmentFields
+            ->filter(function (array $field) use ($employeeData, $hasProgressValue): bool {
                 $fieldName = $field['name'];
 
                 $value = old($fieldName, $employeeData[$fieldName] ?? null);
 
-                return $value !== null && trim((string) $value) !== '';
+                return $hasProgressValue($value);
             })
             ->count();
 
+        /*
+    |--------------------------------------------------------------------------
+    | Personal Progress
+    |--------------------------------------------------------------------------
+    */
+
+        $documentFields = ['ktp_filename', 'kk_filename', 'ijazah_filename', 'npwp_filename'];
+
+        $personalTotalFields = count($employeeRequiredFields);
+
+        $personalCompletedFields = collect($employeeRequiredFields)
+            ->filter(function (string $field) use (
+                $employee,
+                $existingDocuments,
+                $documentFields,
+                $hasProgressValue,
+            ): bool {
+                /*
+                 * Untuk attachment, cek file
+                 * benar-benar tersedia.
+                 */
+                if (in_array($field, $documentFields, true)) {
+                    return ($existingDocuments[$field] ?? false) === true;
+                }
+
+                /*
+                 * Personal data biasa.
+                 */
+                $value = old($field, $employee->{$field} ?? null);
+
+                return $hasProgressValue($value);
+            })
+            ->count();
+
+        /*
+    |--------------------------------------------------------------------------
+    | Overall Employee Progress
+    |--------------------------------------------------------------------------
+    */
+
+        $totalFields = $employmentTotalFields + $personalTotalFields;
+
+        $completedFields = $employmentCompletedFields + $personalCompletedFields;
+
         $completionPercentage = $totalFields > 0 ? (int) round(($completedFields / $totalFields) * 100) : 0;
 
+        /*
+    |--------------------------------------------------------------------------
+    | Active Tab
+    |--------------------------------------------------------------------------
+    */
+
         $activeTab = old('_form_section', request('tab', 'employment'));
-
-        $employeeRequiredFields = $employeeRequiredFields ?? config('employee.employee_required_fields', []);
-
-        $isEmployeeRequired = fn(string $field): bool => in_array($field, $employeeRequiredFields, true);
     @endphp
 
 
@@ -172,7 +272,7 @@
                     <div>
                         <p class="text-xs font-bold
                                    text-slate-700">
-                            HR Data Completion
+                            Employee Data Completion
                         </p>
 
                         <p class="mt-1 text-[11px]
@@ -241,9 +341,7 @@
         {{-- ===================================================== --}}
 
         <div data-edit-tab-panel="employment" @if ($activeTab !== 'employment') hidden @endif>
-            <form
-                action="{{ route('hr-form.update', $employee->employee_id) }}"
-                method="POST" data-hr-form>
+            <form action="{{ route('hr-form.update', $employee->employee_id) }}" method="POST" data-hr-form>
                 @csrf
                 @method('PUT')
 
@@ -327,8 +425,7 @@
                                     @endphp
 
 
-                                    <div
-                                        class="{{ $isWide ? 'sm:col-span-2' : '' }}">
+                                    <div class="{{ $isWide ? 'sm:col-span-2' : '' }}">
                                         <div
                                             class="mb-2 flex
                                                    items-center
@@ -387,8 +484,7 @@
                                                 </option>
 
                                                 @foreach ($initialDepartmentOptions as $department)
-                                                    <option
-                                                        value="{{ $department['code'] }}"
+                                                    <option value="{{ $department['code'] }}"
                                                         @selected((string) $fieldValue === (string) $department['code'])>
                                                         {{ $department['name'] }}
                                                         —
@@ -412,8 +508,8 @@
                                             </select>
                                         @elseif ($field['type'] === 'textarea')
                                             <textarea id="{{ $fieldName }}" name="{{ $fieldName }}" rows="{{ $field['rows'] }}" required
-                                                placeholder="{{ $field['placeholder'] }}"
-                                                class="{{ $baseClass }} {{ $stateClass }} resize-y" data-hr-required-field>{{ $fieldValue }}</textarea>
+                                                placeholder="{{ $field['placeholder'] }}" class="{{ $baseClass }} {{ $stateClass }} resize-y"
+                                                data-hr-required-field>{{ $fieldValue }}</textarea>
                                         @else
                                             <input id="{{ $fieldName }}" name="{{ $fieldName }}"
                                                 type="{{ $field['type'] }}" value="{{ $fieldValue }}" required
@@ -509,9 +605,8 @@
         {{-- ===================================================== --}}
 
         <div data-edit-tab-panel="personal" @if ($activeTab !== 'personal') hidden @endif>
-            <form
-                action="{{ route('hr-form.update-personal', $employee->employee_id) }}"
-                method="POST" enctype="multipart/form-data" data-hr-personal-form>
+            <form action="{{ route('hr-form.update-personal', $employee->employee_id) }}" method="POST"
+                enctype="multipart/form-data" data-hr-personal-form>
                 @csrf
                 @method('PUT')
 
@@ -665,6 +760,292 @@
                         }
                     );
 
+                    /*
+                     * ============================================================
+                     * OVERALL EMPLOYEE COMPLETION
+                     * ============================================================
+                     */
+
+                    const employmentForm =
+                        document.querySelector(
+                            '[data-hr-form]'
+                        );
+
+                    const personalFormForProgress =
+                        document.querySelector(
+                            '[data-hr-personal-form]'
+                        );
+
+                    const progressText =
+                        document.querySelector(
+                            '[data-hr-progress-text]'
+                        );
+
+                    const progressCount =
+                        document.querySelector(
+                            '[data-hr-progress-count]'
+                        );
+
+                    const progressTrack =
+                        document.querySelector(
+                            '[data-hr-progress-track]'
+                        );
+
+                    const progressBar =
+                        document.querySelector(
+                            '[data-hr-progress-bar]'
+                        );
+
+                    const personalRequiredFields =
+                        {{ \Illuminate\Support\Js::from($employeeRequiredFields) }};
+
+                    const existingDocuments =
+                        {{ \Illuminate\Support\Js::from($existingDocuments) }};
+
+                    const progressEmptyValues =
+                        {{ \Illuminate\Support\Js::from(config('employee.empty_values', [])) }};
+
+                    const documentFields = [
+                        'ktp_filename',
+                        'kk_filename',
+                        'ijazah_filename',
+                        'npwp_filename',
+                    ];
+
+
+                    /*
+                     * Value -, --, N/A juga dianggap kosong.
+                     */
+                    const hasProgressValue = (value) => {
+                        const normalized =
+                            String(
+                                value ?? ''
+                            ).trim();
+
+                        if (normalized === '') {
+                            return false;
+                        }
+
+                        return !progressEmptyValues
+                            .map(
+                                (item) =>
+                                String(item)
+                                .trim()
+                                .toUpperCase()
+                            )
+                            .includes(
+                                normalized.toUpperCase()
+                            );
+                    };
+
+
+                    /*
+                     * Semua required Employment Info.
+                     */
+                    const getEmploymentProgressFields =
+                        () => {
+                            if (!employmentForm) {
+                                return [];
+                            }
+
+                            return Array.from(
+                                employmentForm.querySelectorAll(
+                                    '[data-hr-required-field]'
+                                )
+                            );
+                        };
+
+
+                    /*
+                     * Cek satu Personal Info field.
+                     */
+                    const personalFieldIsComplete =
+                        (fieldName) => {
+
+                            if (!personalFormForProgress) {
+                                return false;
+                            }
+
+                            const control =
+                                personalFormForProgress
+                                .elements
+                                .namedItem(
+                                    fieldName
+                                );
+
+                            /*
+                             * Attachment.
+                             *
+                             * Existing document tetap dianggap complete
+                             * walaupun user tidak upload file baru.
+                             */
+                            if (
+                                documentFields.includes(
+                                    fieldName
+                                )
+                            ) {
+                                if (
+                                    existingDocuments[
+                                        fieldName
+                                    ] === true
+                                ) {
+                                    return true;
+                                }
+
+                                if (
+                                    control &&
+                                    control instanceof HTMLInputElement &&
+                                    control.type === 'file'
+                                ) {
+                                    return (
+                                        control.files?.length ?? 0
+                                    ) > 0;
+                                }
+
+                                return false;
+                            }
+
+                            if (!control) {
+                                return false;
+                            }
+
+                            /*
+                             * RadioNodeList, misalnya jika ada
+                             * radio button.
+                             */
+                            if (
+                                control instanceof RadioNodeList
+                            ) {
+                                return hasProgressValue(
+                                    control.value
+                                );
+                            }
+
+                            /*
+                             * Checkbox.
+                             */
+                            if (
+                                control instanceof HTMLInputElement &&
+                                control.type ===
+                                'checkbox'
+                            ) {
+                                return control.checked;
+                            }
+
+                            return hasProgressValue(
+                                control.value
+                            );
+                        };
+
+
+                    const updateOverallProgress =
+                        () => {
+
+                            /*
+                             * Employment.
+                             */
+                            const employmentFields =
+                                getEmploymentProgressFields();
+
+                            const employmentCompleted =
+                                employmentFields.filter(
+                                    (field) =>
+                                    hasProgressValue(
+                                        field.value
+                                    )
+                                ).length;
+
+
+                            /*
+                             * Personal.
+                             */
+                            const personalCompleted =
+                                personalRequiredFields.filter(
+                                    (fieldName) =>
+                                    personalFieldIsComplete(
+                                        fieldName
+                                    )
+                                ).length;
+
+
+                            /*
+                             * Total keseluruhan.
+                             */
+                            const total =
+                                employmentFields.length +
+                                personalRequiredFields.length;
+
+                            const completed =
+                                employmentCompleted +
+                                personalCompleted;
+
+                            const percentage =
+                                total > 0 ?
+                                Math.round(
+                                    (
+                                        completed /
+                                        total
+                                    ) * 100
+                                ) :
+                                0;
+
+
+                            if (progressText) {
+                                progressText.textContent =
+                                    `${percentage}%`;
+                            }
+
+                            if (progressCount) {
+                                progressCount.textContent =
+                                    `${completed} of ${total} fields completed`;
+                            }
+
+                            progressTrack
+                                ?.setAttribute(
+                                    'aria-valuenow',
+                                    String(
+                                        percentage
+                                    )
+                                );
+
+                            if (progressBar) {
+                                progressBar.style.width =
+                                    `${percentage}%`;
+                            }
+
+
+                            /*
+                             * Progress color.
+                             */
+                            progressText
+                                ?.classList
+                                .toggle(
+                                    'text-emerald-600',
+                                    percentage >= 100
+                                );
+
+                            progressText
+                                ?.classList
+                                .toggle(
+                                    'text-orange-600',
+                                    percentage < 100
+                                );
+
+                            progressBar
+                                ?.classList
+                                .toggle(
+                                    'bg-emerald-500',
+                                    percentage >= 100
+                                );
+
+                            progressBar
+                                ?.classList
+                                .toggle(
+                                    'bg-orange-500',
+                                    percentage < 100
+                                );
+                        };
+
 
                     /*
                      * =================================================
@@ -740,93 +1121,13 @@
                             ).trim() !== '';
 
 
-                        const updateProgress =
+                        const updateEmploymentFieldStates =
                             () => {
-                                const completed =
-                                    fields.filter(
-                                        hasValue
-                                    ).length;
-
-                                const total =
-                                    fields.length;
-
-                                const percentage =
-                                    total ?
-                                    Math.round(
-                                        (
-                                            completed /
-                                            total
-                                        ) * 100
-                                    ) :
-                                    0;
-
-                                if (
-                                    progressText
-                                ) {
-                                    progressText
-                                        .textContent =
-                                        `${percentage}%`;
-                                }
-
-                                if (
-                                    progressCount
-                                ) {
-                                    progressCount
-                                        .textContent =
-                                        `${completed} of ${total} fields completed`;
-                                }
-
-                                progressTrack
-                                    ?.setAttribute(
-                                        'aria-valuenow',
-                                        String(
-                                            percentage
-                                        )
-                                    );
-
-                                if (
-                                    progressBar
-                                ) {
-                                    progressBar
-                                        .style.width =
-                                        `${percentage}%`;
-                                }
-
-                                progressText
-                                    ?.classList
-                                    .toggle(
-                                        'text-emerald-600',
-                                        percentage >= 100
-                                    );
-
-                                progressText
-                                    ?.classList
-                                    .toggle(
-                                        'text-orange-600',
-                                        percentage < 100
-                                    );
-
-                                progressBar
-                                    ?.classList
-                                    .toggle(
-                                        'bg-emerald-500',
-                                        percentage >= 100
-                                    );
-
-                                progressBar
-                                    ?.classList
-                                    .toggle(
-                                        'bg-orange-500',
-                                        percentage < 100
-                                    );
-
                                 fields.forEach(
                                     (field) => {
                                         const state =
                                             field
-                                            .closest(
-                                                'div'
-                                            )
+                                            .closest('div')
                                             ?.querySelector(
                                                 '[data-field-state]'
                                             );
@@ -836,8 +1137,8 @@
                                         }
 
                                         const filled =
-                                            hasValue(
-                                                field
+                                            hasProgressValue(
+                                                field.value
                                             );
 
                                         state.textContent =
@@ -851,6 +1152,8 @@
                                             'rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700';
                                     }
                                 );
+
+                                updateOverallProgress();
                             };
 
 
@@ -927,7 +1230,7 @@
                                     departmentField
                                         .value = '';
 
-                                    updateProgress();
+                                    updateEmploymentFieldStates();
 
                                     return;
                                 }
@@ -973,7 +1276,7 @@
                                     selectedDepartment :
                                     '';
 
-                                updateProgress();
+                                updateEmploymentFieldStates();
                             };
 
 
@@ -1001,12 +1304,12 @@
                             (field) => {
                                 field.addEventListener(
                                     'input',
-                                    updateProgress
+                                    updateEmploymentFieldStates
                                 );
 
                                 field.addEventListener(
                                     'change',
-                                    updateProgress
+                                    updateEmploymentFieldStates
                                 );
                             }
                         );
@@ -1044,7 +1347,8 @@
                             true
                         );
 
-                        updateProgress();
+                        updateEmploymentFieldStates();
+                        updateOverallProgress();
                     }
 
 
@@ -1063,6 +1367,23 @@
                             personalForm.querySelector(
                                 '[data-save-personal-button]'
                             );
+
+                        /*
+                         * Update overall progress saat Personal Info berubah.
+                         */
+                        personalForm.addEventListener(
+                            'input',
+                            () => {
+                                updateOverallProgress();
+                            }
+                        );
+
+                        personalForm.addEventListener(
+                            'change',
+                            () => {
+                                updateOverallProgress();
+                            }
+                        );
 
                         const spinner =
                             personalForm.querySelector(
@@ -1189,24 +1510,32 @@
 
                             fileInputs.forEach(
                                 (input) => {
-                                    FilePond.create(
-                                        input, {
-                                            acceptedFileTypes: [
-                                                'image/*',
-                                                'application/pdf',
-                                            ],
+                                    const pond =
+                                        FilePond.create(
+                                            input, {
+                                                acceptedFileTypes: [
+                                                    'image/*',
+                                                    'application/pdf',
+                                                ],
 
-                                            maxFileSize: '5MB',
+                                                maxFileSize: '5MB',
 
-                                            storeAsFile: true,
+                                                storeAsFile: true,
 
-                                            allowMultiple: false,
+                                                allowMultiple: false,
 
-                                            maxFiles: 1,
+                                                maxFiles: 1,
 
-                                            required: input.required,
+                                                required: input.required,
 
-                                            labelIdle: 'Drag & Drop file atau <span class="filepond--label-action">Browse</span>',
+                                                labelIdle: 'Drag & Drop file atau <span class="filepond--label-action">Browse</span>',
+                                            }
+                                        );
+
+                                    pond.on(
+                                        'updatefiles',
+                                        () => {
+                                            updateOverallProgress();
                                         }
                                     );
                                 }
