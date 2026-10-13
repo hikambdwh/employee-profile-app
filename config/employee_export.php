@@ -7,6 +7,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | The array order becomes the Excel column order.
+    | Each entry must use 'database_column' => 'Excel Header'.
     | The values are the exact headers from the supplied "Employee Details"
     | worksheet. PIC NIP is an application-specific column and is included
     | because it is not part of the excluded-column list.
@@ -71,6 +72,10 @@ return [
         'salary_matrix' => 'Salary Matrix',
         'bank_code' => 'Bank Code',
         'bpa1_sifat_pemotongan_code' => 'BPA1 Sifat Pemotongan Code',
+        'ktp_filename' => 'KTP Filename',
+        'kk_filename' => 'KK Filename',
+        'npwp_filename' => 'NPWP Filename',
+        'ijazah_filename' => 'Ijazah Filename',
     ],
 
     /*
@@ -82,10 +87,6 @@ return [
         'last_seen_import_batch',
         'inactive_at',
         'active',
-        'ktp_filename',
-        'kk_filename',
-        'npwp_filename',
-        'ijazah_filename',
         'employee_completed_at',
         'created_at',
         'updated_at',

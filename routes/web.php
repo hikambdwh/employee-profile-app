@@ -51,6 +51,7 @@ Route::get('/', function (Request $request) {
 Route::middleware([
   'auth',
   'can:access-admin-pages',
+  'office.network',
 ])->group(function () {
   Route::get(
     '/dashboard',
