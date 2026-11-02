@@ -162,18 +162,7 @@
                             {{ $statusMeta['class'] }}">
                             {{ $statusMeta['label'] }}
                         </span>
-
-                        <span class="text-xs text-slate-500">
-                            {{ $statusMeta['description'] }}
-                        </span>
                     </div>
-
-
-                    <p class="mt-1 text-xs
-                               text-slate-500">
-                        {{ $dimensionLabel }}
-                        employee profile completion.
-                    </p>
                 </div>
 
                 {{-- Search --}}
