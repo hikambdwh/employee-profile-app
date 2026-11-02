@@ -108,14 +108,6 @@
     </nav>
 
     <div class="app-sidebar__footer">
-        <div class="app-sidebar__user">
-            <div class="app-sidebar__avatar">{{ $userInitial }}</div>
-            <div class="min-w-0 flex-1">
-                <p class="truncate font-bold text-[#4b2d1d]">{{ $userName }}</p>
-                <p class="truncate text-xs text-[#9a755e]">{{ $userEmail }}</p>
-            </div>
-        </div>
-
         <form action="{{ route('logout') }}" method="POST" class="mt-3">
             @csrf
 
