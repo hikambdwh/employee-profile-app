@@ -137,6 +137,8 @@ class EmployeeExcelChunkService
         );
       }
 
+      EmployeeDetailsSheetImport::validateJobLevelHeaders($headers);
+
       $rawRows = $sheet->rangeToArray(
         "A{$startRow}:{$highestColumn}{$endRow}",
         null,

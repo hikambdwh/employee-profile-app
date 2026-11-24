@@ -228,10 +228,17 @@ class EmployeeDetailsSheetImport implements
      */
     private function buildImportData(Collection $row): array
     {
+        self::validateJobLevelHeaders($row->keys()->all());
+
         $data = [];
 
         foreach (self::COLUMN_MAPPING as $excelHeader => $databaseColumn) {
             $value = $row->get($excelHeader);
+
+            // Template lama tetap disimpan ke kolom database yang baru.
+            if ($databaseColumn === 'job_level_code' && !$row->has($excelHeader)) {
+                $value = $row->get('employee_level_code');
+            }
 
             $data[$databaseColumn] = $this->normalizeValue(
                 $value,
@@ -240,6 +247,16 @@ class EmployeeDetailsSheetImport implements
         }
 
         return $data;
+    }
+
+    public static function validateJobLevelHeaders(array $headers): void
+    {
+        if (array_intersect(['job_level_code', 'employee_level_code'], $headers) === []) {
+            throw new \RuntimeException(
+                'Header Job Level Code atau Employee Level Code tidak ditemukan pada baris pertama sheet Employee Details. '
+                    . 'Periksa template Excel sebelum mengimpor ulang.'
+            );
+        }
     }
 
     /**

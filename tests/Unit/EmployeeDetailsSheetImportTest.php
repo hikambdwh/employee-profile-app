@@ -45,4 +45,55 @@ class EmployeeDetailsSheetImportTest extends TestCase
             'dash placeholder' => ['-', null],
         ];
     }
+
+    public function test_legacy_header_is_saved_as_normalized_job_level_code(): void
+    {
+        $import = new EmployeeDetailsSheetImport('test-batch');
+        $build = new ReflectionMethod($import, 'buildImportData');
+        $prepare = new ReflectionMethod($import, 'prepareUpdateData');
+
+        $data = $build->invoke($import, new Collection([
+            'employee_level_code' => 'GRD00032_KG',
+        ]));
+        $update = $prepare->invoke($import, $data);
+
+        $this->assertSame('GRD00032', $data['job_level_code']);
+        $this->assertSame('GRD00032', $update['job_level_code']);
+        $this->assertArrayNotHasKey('employee_level_code', $data);
+    }
+
+    public function test_new_header_takes_priority_when_both_headers_exist(): void
+    {
+        $import = new EmployeeDetailsSheetImport('test-batch');
+        $build = new ReflectionMethod($import, 'buildImportData');
+
+        $data = $build->invoke($import, new Collection([
+            'employee_level_code' => 'GRD00001_KG',
+            'job_level_code' => 'GRD00032_KG',
+        ]));
+
+        $this->assertSame('GRD00032', $data['job_level_code']);
+    }
+
+    public function test_missing_job_level_header_rejects_import(): void
+    {
+        $import = new EmployeeDetailsSheetImport('test-batch');
+        $build = new ReflectionMethod($import, 'buildImportData');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Header Job Level Code atau Employee Level Code tidak ditemukan');
+
+        $build->invoke($import, new Collection(['employee_id' => '12345']));
+    }
+
+    public function test_empty_job_level_does_not_overwrite_existing_value(): void
+    {
+        $import = new EmployeeDetailsSheetImport('test-batch');
+        $build = new ReflectionMethod($import, 'buildImportData');
+        $prepare = new ReflectionMethod($import, 'prepareUpdateData');
+
+        $data = $build->invoke($import, new Collection(['job_level_code' => null]));
+
+        $this->assertArrayNotHasKey('job_level_code', $prepare->invoke($import, $data));
+    }
 }
