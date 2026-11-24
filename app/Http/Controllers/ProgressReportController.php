@@ -138,18 +138,18 @@ class ProgressReportController extends Controller
          * 3. HITUNG PROGRESS PER SOURCE
          * ============================================================
          *
-         * employee_details.employee_level_code
+         * employee_details.job_level_code
          *              ↓
-         * sources.employee_level_code
+         * sources.job_level_code
          *              ↓
          * sources.source
          */
         $sourceRows = employee_details::query()
             ->join(
                 'sources',
-                'employee_details.employee_level_code',
+                'employee_details.job_level_code',
                 '=',
-                'sources.employee_level_code'
+                'sources.job_level_code'
             )
             ->select(
                 'sources.source'
@@ -662,9 +662,9 @@ class ProgressReportController extends Controller
             $rows = employee_details::query()
                 ->join(
                     'sources',
-                    'employee_details.employee_level_code',
+                    'employee_details.job_level_code',
                     '=',
-                    'sources.employee_level_code'
+                    'sources.job_level_code'
                 )
                 ->leftJoin(
                     'business_units',
@@ -727,9 +727,9 @@ class ProgressReportController extends Controller
             $rows = employee_details::query()
                 ->join(
                     'sources',
-                    'employee_details.employee_level_code',
+                    'employee_details.job_level_code',
                     '=',
-                    'sources.employee_level_code'
+                    'sources.job_level_code'
                 )
                 ->leftJoin(
                     'departments',
@@ -792,9 +792,9 @@ class ProgressReportController extends Controller
             $rows = employee_details::query()
                 ->join(
                     'sources',
-                    'employee_details.employee_level_code',
+                    'employee_details.job_level_code',
                     '=',
-                    'sources.employee_level_code'
+                    'sources.job_level_code'
                 )
                 ->where(
                     'sources.source',

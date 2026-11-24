@@ -57,8 +57,8 @@ class employee_details extends Model
     {
         return $this->belongsTo(
             Source::class,
-            'employee_level_code',
-            'employee_level_code'
+            'job_level_code',
+            'job_level_code'
         );
     }
 

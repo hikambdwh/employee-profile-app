@@ -98,12 +98,12 @@ final class EmployeeDashboardFilters
         }
 
         /*
-         * The filter may store either employee_level_code or the source label.
+         * The filter may store either job_level_code or the source label.
          * Supporting both forms keeps the export compatible with either UI.
          */
         $query->where(function (Builder $sourceQuery) use ($sources): void {
             $sourceQuery
-                ->whereIn('employee_level_code', $sources)
+                ->whereIn('job_level_code', $sources)
                 ->orWhereHas(
                     'sourceData',
                     fn(Builder $relationQuery) => $relationQuery

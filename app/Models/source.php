@@ -10,14 +10,14 @@ class Source extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['employee_level_code', 'employee_level_name', 'source'];
+    protected $fillable = ['job_level_code', 'employee_level_name', 'source'];
 
     public function employees(): HasMany
     {
         return $this->hasMany(
             employee_details::class,
-            'employee_level_code',
-            'employee_level_code'
+            'job_level_code',
+            'job_level_code'
         );
     }
 }

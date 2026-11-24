@@ -30,7 +30,7 @@ class EmployeeDetailsSheetImport implements
         'access_id' => 'access_id',
         'time_policy_code' => 'time_policy_code',
         'shift_group_code' => 'shift_group_code',
-        'employee_level_code' => 'employee_level_code',
+        'job_level_code' => 'job_level_code',
         'company' => 'company',
         'tax_movement_recalculate' => 'tax_movement_recalculate',
         'residency_status' => 'residency_status',
@@ -282,6 +282,10 @@ class EmployeeDetailsSheetImport implements
         }
 
         $value = trim((string) $value);
+
+        if ($column === 'job_level_code') {
+            return preg_replace('/_KG$/i', '', $value);
+        }
 
         /*
          * Kolom identifier harus tetap berupa string.

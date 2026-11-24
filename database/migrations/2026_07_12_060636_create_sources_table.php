@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('sources', function (Blueprint $table) {
             $table->id();
-            $table->string('employee_level_code', 100)->unique();
+            $table->string('job_level_code', 100)->unique();
             $table->string('employee_level_name', 100);
             $table->string('source', 100);
             $table->timestamps();

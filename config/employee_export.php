@@ -25,7 +25,7 @@ return [
         'base_cost_center' => 'Base Cost Center',
         'brand' => 'Brand',
         'bc_code' => 'BC Code',
-        'employee_level_code' => 'Employee Level Code',
+        'job_level_code' => 'Job Level Code',
         'kep_sso_hash' => 'KEP SSO hash',
         'business_unit_org_element_1' => 'Business Unit(org_element_1)',
         'department_org_element_2' => 'Department(org_element_2)',

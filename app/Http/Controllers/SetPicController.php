@@ -805,7 +805,7 @@ class SetPicController extends Controller
       ->select([
         'id',
         'employee_id',
-        'employee_level_code',
+        'job_level_code',
         'display_name',
         'company',
         'pic_nip',
