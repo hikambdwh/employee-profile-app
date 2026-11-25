@@ -137,8 +137,7 @@
                                     <div>
                                         <p class="font-bold">Login failed / Login gagal</p>
                                         <p class="mt-1 text-xs leading-5">
-                                            Please check your Employee ID and password.
-                                            Periksa kembali Employee ID dan password Anda.
+                                            {{ $errors->first() }}
                                         </p>
                                     </div>
                                 </div>
@@ -152,6 +151,13 @@
                             data-login-form
                         >
                             @csrf
+
+                            @if (config('services.recaptcha.enabled'))
+                                <input type="hidden" name="g-recaptcha-response" data-recaptcha-token>
+                                <p class="hidden text-sm text-rose-600" role="alert" data-recaptcha-error>
+                                    Verifikasi keamanan tidak tersedia. Muat ulang halaman dan coba lagi.
+                                </p>
+                            @endif
 
                             <div>
                                 <label for="employee_id" class="mb-2 block text-sm font-bold text-slate-700">
@@ -359,6 +365,9 @@
     </div>
 
     @push('scripts')
+        @if (config('services.recaptcha.enabled'))
+            <script src="https://www.google.com/recaptcha/api.js?render={{ rawurlencode((string) config('services.recaptcha.site_key')) }}" async defer></script>
+        @endif
         <script>
             document.addEventListener("DOMContentLoaded", function () {
                 const form = document.querySelector("[data-login-form]");
@@ -384,16 +393,53 @@
                     eyeClosed?.classList.toggle("hidden", isVisible);
                 });
 
-                form?.addEventListener("submit", function () {
+                let submitting = false;
+                form?.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    if (submitting) return;
                     if (!form.checkValidity()) {
                         return;
                     }
 
+                    submitting = true;
                     loginButton.disabled = true;
                     loginSpinner?.classList.remove("hidden");
 
                     if (loginLabel) {
                         loginLabel.textContent = "Signing In";
+                    }
+
+                    const tokenInput = form.querySelector("[data-recaptcha-token]");
+                    const error = form.querySelector("[data-recaptcha-error]");
+                    error?.classList.add("hidden");
+
+                    try {
+                        if (tokenInput) {
+                            tokenInput.value = "";
+                            const token = await new Promise((resolve, reject) => {
+                                const timer = setTimeout(() => reject(new Error("reCAPTCHA timeout")), 10000);
+                                if (!window.grecaptcha) {
+                                    clearTimeout(timer);
+                                    reject(new Error("reCAPTCHA unavailable"));
+                                    return;
+                                }
+                                window.grecaptcha.ready(() => {
+                                    Promise.resolve().then(() => window.grecaptcha.execute(
+                                        {{ Illuminate\Support\Js::from(config('services.recaptcha.site_key')) }},
+                                        { action: "login" }
+                                    )).then(resolve, reject).finally(() => clearTimeout(timer));
+                                });
+                            });
+                            if (!token) throw new Error("Empty reCAPTCHA token");
+                            tokenInput.value = token;
+                        }
+                        HTMLFormElement.prototype.submit.call(form);
+                    } catch (exception) {
+                        error?.classList.remove("hidden");
+                        submitting = false;
+                        loginButton.disabled = false;
+                        loginSpinner?.classList.add("hidden");
+                        if (loginLabel) loginLabel.textContent = "Log In";
                     }
                 });
             });

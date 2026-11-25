@@ -10,6 +10,32 @@ A Laravel 10.x project untuk manajemen profil karyawan, termasuk impor data kary
 - Frontend: Vite + Tailwind CSS + Flowbite
 - Fitur utama: CRUD data karyawan, import Excel, dashboard responsif
 
+## reCAPTCHA v3 pada login
+
+Isi konfigurasi berikut pada `.env` di setiap environment. Secret key hanya digunakan server.
+
+```dotenv
+RECAPTCHA_ENABLED=true
+RECAPTCHA_SITE_KEY=isi_site_key_v3
+RECAPTCHA_SECRET_KEY=isi_secret_key_v3
+RECAPTCHA_MIN_SCORE=0.5
+RECAPTCHA_HOSTNAMES=employees.example.com
+```
+
+`RECAPTCHA_HOSTNAMES` berisi hostname yang diizinkan, dipisahkan koma, tanpa `https://`, path,
+atau port. Jika tidak diisi, aplikasi menggunakan hostname dari `APP_URL`. Daftarkan juga
+domain tersebut pada pengaturan key di Google reCAPTCHA. Untuk local, gunakan key yang
+mengizinkan hostname local dan atur hostname sesuai URL yang dibuka.
+
+Setelah deploy dan mengisi `.env`, jalankan `php artisan config:cache` di server.
+reCAPTCHA tidak aktif sampai `RECAPTCHA_ENABLED=true`. Jika aktif tetapi key tidak lengkap,
+Google tidak dapat dihubungi, atau token/action/hostname/skor tidak valid, login ditolak.
+Token dibuat saat submit dengan action `login`; secret dan skor diverifikasi sebelum password.
+Sesuaikan batas skor berdasarkan traffic pada Google reCAPTCHA Admin Console.
+
+Dokumentasi Google: [reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3),
+[verifikasi server](https://developers.google.com/recaptcha/docs/verify).
+
 ## Persyaratan
 
 - PHP 8.1 atau lebih tinggi

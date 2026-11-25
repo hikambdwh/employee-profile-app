@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use App\Models\employee_details;
+use App\Services\RecaptchaVerifier;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
@@ -37,6 +38,18 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
             ],
+            'g-recaptcha-response' => config('services.recaptcha.enabled')
+                ? ['required', 'string', 'max:4096']
+                : ['nullable', 'string'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'g-recaptcha-response.required' => 'Verifikasi keamanan diperlukan. Silakan coba login kembali.',
+            'g-recaptcha-response.string' => 'Verifikasi keamanan tidak valid. Silakan coba lagi.',
+            'g-recaptcha-response.max' => 'Verifikasi keamanan tidak valid. Silakan coba lagi.',
         ];
     }
 
@@ -48,6 +61,16 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+
+        if (config('services.recaptcha.enabled') && !app(RecaptchaVerifier::class)->verify(
+            (string) $this->input('g-recaptcha-response')
+        )) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'g-recaptcha-response' => 'Verifikasi keamanan gagal. Silakan coba login kembali.',
+            ]);
+        }
 
         $employeeId = trim(
             (string) $this->input('employee_id')

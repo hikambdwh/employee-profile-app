@@ -2,6 +2,17 @@
 
 return [
 
+    'recaptcha' => [
+        'enabled' => env('RECAPTCHA_ENABLED', false),
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+        'min_score' => (float) env('RECAPTCHA_MIN_SCORE', 0.5),
+        'hostnames' => array_filter(array_map('trim', explode(',', (string) env(
+            'RECAPTCHA_HOSTNAMES',
+            parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: ''
+        )))),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
