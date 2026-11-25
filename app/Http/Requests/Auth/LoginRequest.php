@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use App\Models\employee_details;
-use App\Services\RecaptchaVerifier;
+use App\Support\RecaptchaVerifier;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
