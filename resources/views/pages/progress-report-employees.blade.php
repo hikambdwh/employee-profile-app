@@ -171,7 +171,7 @@
                     <input type="hidden" name="status" value="{{ $status ?? 'all' }}">
 
                     <label for="employee-search" class="sr-only">
-                        Search employee
+                        Search employeeee
                     </label>
 
                     <div class="relative flex-1">
