@@ -1,0 +1,4 @@
+/* Admin-only entry. Load through x-admin.layout; never import into app.css. */
+@import './admin/tokens.css';
+@import './admin/shell.css';
+@import './admin/components.css';

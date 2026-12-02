@@ -22,6 +22,10 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    @if (request()->routeIs('dashboard', 'progress-report.*', 'set-pic.*', 'employee.import.*', 'hr-form.*'))
+        @stack('admin-styles')
+    @endif
+
 </head>
 
 <body>

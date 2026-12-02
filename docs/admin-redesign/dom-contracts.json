@@ -1,0 +1,1686 @@
+{
+  "git_head": "c1f0a819feed774b68083457d05fe0c795d9463c",
+  "files": {
+    "resources/css/app.css": {
+      "ids": [],
+      "data_attributes": [
+        "data-active",
+        "data-form-step",
+        "data-state"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/css/sidebar-shell.css": {
+      "ids": [],
+      "data_attributes": [
+        "data-employee-form"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/js/app.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-copy-address",
+        "data-current-step",
+        "data-document-loading",
+        "data-document-modal",
+        "data-document-modal-close",
+        "data-document-modal-image",
+        "data-document-modal-title",
+        "data-document-preview",
+        "data-document-url",
+        "data-employee-form",
+        "data-filepond-field",
+        "data-form-progress-bar",
+        "data-form-progress-count",
+        "data-form-progress-text",
+        "data-form-step",
+        "data-hr-personal-form",
+        "data-next-step",
+        "data-previous-step",
+        "data-step-button",
+        "data-step-save-label",
+        "data-step-save-spinner",
+        "data-submit-form",
+        "data-submit-label",
+        "data-submit-spinner",
+        "data-sync-button",
+        "data-sync-label",
+        "data-sync-spinner"
+      ],
+      "form_names": [
+        "${CSS.escape(\n                                    firstFieldName\n                                )}",
+        "_token"
+      ],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 29,
+          "call": "querySelector( \"[data-employee-form], [data-hr-personal-form]\" )"
+        },
+        {
+          "line": 45,
+          "call": "querySelectorAll( \"[data-form-step]\" )"
+        },
+        {
+          "line": 52,
+          "call": "querySelectorAll( \"[data-step-button]\" )"
+        },
+        {
+          "line": 58,
+          "call": "querySelector( \"[data-previous-step]\" )"
+        },
+        {
+          "line": 63,
+          "call": "querySelector( \"[data-next-step]\" )"
+        },
+        {
+          "line": 68,
+          "call": "querySelector( \"[data-submit-form]\" )"
+        },
+        {
+          "line": 73,
+          "call": "querySelector( \"[data-current-step]\" )"
+        },
+        {
+          "line": 78,
+          "call": "querySelector( \"[data-form-progress-text]\" )"
+        },
+        {
+          "line": 83,
+          "call": "querySelector( \"[data-form-progress-bar]\" )"
+        },
+        {
+          "line": 88,
+          "call": "querySelector( \"[data-form-progress-count]\" )"
+        },
+        {
+          "line": 101,
+          "call": "querySelectorAll( 'input[required]:not([type=\"file\"])"
+        },
+        {
+          "line": 119,
+          "call": "querySelectorAll( '[data-filepond-field=\"true\"]' )"
+        },
+        {
+          "line": 158,
+          "call": "querySelector( \".kanmo-error\" )"
+        },
+        {
+          "line": 299,
+          "call": "querySelector( \"[data-document-modal]\" )"
+        },
+        {
+          "line": 304,
+          "call": "querySelector( \"[data-document-modal-image]\" )"
+        },
+        {
+          "line": 309,
+          "call": "querySelector( \"[data-document-modal-title]\" )"
+        },
+        {
+          "line": 314,
+          "call": "querySelector( \"[data-document-modal-close]\" )"
+        },
+        {
+          "line": 319,
+          "call": "querySelector( \"[data-document-loading]\" )"
+        },
+        {
+          "line": 324,
+          "call": "querySelectorAll( \"[data-document-preview]\" )"
+        },
+        {
+          "line": 1077,
+          "call": "querySelector( \"input:not([readonly])"
+        },
+        {
+          "line": 1115,
+          "call": "querySelectorAll( \"input, select, textarea\" )"
+        },
+        {
+          "line": 1169,
+          "call": "querySelector( 'input[name=\"_token\"]' )"
+        },
+        {
+          "line": 1199,
+          "call": "querySelectorAll( \"input, select, textarea\" )"
+        },
+        {
+          "line": 1296,
+          "call": "querySelector( \"[data-step-save-label]\" )"
+        },
+        {
+          "line": 1303,
+          "call": "querySelector( \"[data-step-save-spinner]\" )"
+        },
+        {
+          "line": 1375,
+          "call": "querySelector( `[name=\"${CSS.escape( firstFieldName )"
+        },
+        {
+          "line": 1632,
+          "call": "querySelector( \"[data-copy-address]\" )"
+        },
+        {
+          "line": 1637,
+          "call": "querySelector( \"#current_address\" )"
+        },
+        {
+          "line": 1642,
+          "call": "querySelector( \"#ktp_address\" )"
+        },
+        {
+          "line": 1647,
+          "call": "querySelector( \"#ktp_provinsi\" )"
+        },
+        {
+          "line": 1652,
+          "call": "querySelector( \"#current_provinsi\" )"
+        },
+        {
+          "line": 1657,
+          "call": "querySelector( \"#ktp_kotamadya_kabupaten\" )"
+        },
+        {
+          "line": 1662,
+          "call": "querySelector( \"#current_kotamadya_kabupaten\" )"
+        },
+        {
+          "line": 1667,
+          "call": "querySelector( \"#ktp_kecamatan\" )"
+        },
+        {
+          "line": 1672,
+          "call": "querySelector( \"#current_kecamatan\" )"
+        },
+        {
+          "line": 1677,
+          "call": "querySelector( \"#ktp_kelurahan\" )"
+        },
+        {
+          "line": 1682,
+          "call": "querySelector( \"#current_kelurahan\" )"
+        },
+        {
+          "line": 1818,
+          "call": "querySelector( \"[data-sync-button]\" )"
+        },
+        {
+          "line": 1823,
+          "call": "querySelector( \"#employee_id\" )"
+        },
+        {
+          "line": 1861,
+          "call": "querySelector( \"[data-sync-label]\" )"
+        },
+        {
+          "line": 1873,
+          "call": "querySelector( \"[data-sync-spinner]\" )"
+        },
+        {
+          "line": 1929,
+          "call": "querySelector( \":invalid\" )"
+        },
+        {
+          "line": 1972,
+          "call": "querySelector( \"[data-submit-label]\" )"
+        },
+        {
+          "line": 1984,
+          "call": "querySelector( \"[data-submit-spinner]\" )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/bootstrap.js": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/js/dashboard-live-search.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-business-unit-filter-checkbox",
+        "data-business-unit-filter-label",
+        "data-company-filter",
+        "data-company-filter-checkbox",
+        "data-company-filter-label",
+        "data-dashboard-filters",
+        "data-dashboard-statistics",
+        "data-department-filter-checkbox",
+        "data-department-filter-label",
+        "data-department-filter-options",
+        "data-employee-search-form",
+        "data-employee-search-input",
+        "data-employee-search-loading",
+        "data-employee-search-reset",
+        "data-employee-search-results",
+        "data-employee-search-status",
+        "data-filter-clear",
+        "data-pic-filter-checkbox",
+        "data-pic-filter-label",
+        "data-source-filter-checkbox",
+        "data-source-filter-label"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 9,
+          "call": "querySelector( \"[data-employee-search-form]\" )"
+        },
+        {
+          "line": 21,
+          "call": "querySelector( \"[data-employee-search-input]\" )"
+        },
+        {
+          "line": 26,
+          "call": "querySelector( \"[data-employee-search-reset]\" )"
+        },
+        {
+          "line": 30,
+          "call": "querySelector( \"[data-employee-search-results]\" )"
+        },
+        {
+          "line": 35,
+          "call": "querySelector( \"[data-dashboard-statistics]\" )"
+        },
+        {
+          "line": 40,
+          "call": "querySelector( \"[data-employee-search-loading]\" )"
+        },
+        {
+          "line": 44,
+          "call": "querySelector( \"[data-employee-search-status]\" )"
+        },
+        {
+          "line": 55,
+          "call": "querySelector( \"[data-dashboard-filters]\" )"
+        },
+        {
+          "line": 58,
+          "call": "querySelector( \"[data-company-filter]\" )"
+        },
+        {
+          "line": 66,
+          "call": "querySelector( \"[data-department-filter-options]\" )"
+        },
+        {
+          "line": 71,
+          "call": "querySelector( \"[data-company-filter-label]\" )"
+        },
+        {
+          "line": 76,
+          "call": "querySelector( \"[data-business-unit-filter-label]\" )"
+        },
+        {
+          "line": 81,
+          "call": "querySelector( \"[data-department-filter-label]\" )"
+        },
+        {
+          "line": 86,
+          "call": "querySelector( \"[data-pic-filter-label]\" )"
+        },
+        {
+          "line": 91,
+          "call": "querySelector( \"[data-source-filter-label]\" )"
+        },
+        {
+          "line": 146,
+          "call": "querySelectorAll( selector )"
+        },
+        {
+          "line": 675,
+          "call": "closest( [ checkboxSelectors.company, checkboxSelectors.businessUnit, checkboxSelectors.department, checkboxSelectors.pic, checkboxSelectors.source, ].join(\",\")"
+        },
+        {
+          "line": 735,
+          "call": "closest( \"[data-filter-clear]\" )"
+        },
+        {
+          "line": 801,
+          "call": "closest( \"a[href]\" )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/employee-account-synchronize.js": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [
+        "csrf-token"
+      ],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 1,
+          "call": "querySelector( \"#synchronize-account-button\" )"
+        },
+        {
+          "line": 5,
+          "call": "querySelector( \"#synchronize-account-status\" )"
+        },
+        {
+          "line": 10,
+          "call": "querySelector('meta[name=\"csrf-token\"]')"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/employee-details-modal.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-details-empty",
+        "data-details-filter",
+        "data-details-group",
+        "data-details-row",
+        "data-details-search",
+        "data-employee-details-button",
+        "data-employee-details-close",
+        "data-employee-details-content",
+        "data-employee-details-modal",
+        "data-employee-details-panel"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 2,
+          "call": "querySelector( \"[data-employee-details-modal]\" )"
+        },
+        {
+          "line": 6,
+          "call": "querySelector( \"[data-employee-details-content]\" )"
+        },
+        {
+          "line": 10,
+          "call": "querySelector( \"#employee-details-title\" )"
+        },
+        {
+          "line": 76,
+          "call": "querySelector( \"[data-employee-details-panel]\" )"
+        },
+        {
+          "line": 84,
+          "call": "querySelector( \"[data-details-search]\" )"
+        },
+        {
+          "line": 89,
+          "call": "querySelectorAll(\"[data-details-filter]\")"
+        },
+        {
+          "line": 93,
+          "call": "querySelectorAll(\"[data-details-row]\")"
+        },
+        {
+          "line": 97,
+          "call": "querySelectorAll(\"[data-details-group]\")"
+        },
+        {
+          "line": 100,
+          "call": "querySelector( \"[data-details-empty]\" )"
+        },
+        {
+          "line": 163,
+          "call": "querySelectorAll( \"[data-details-row]\" )"
+        },
+        {
+          "line": 281,
+          "call": "closest( \"[data-employee-details-button]\" )"
+        },
+        {
+          "line": 290,
+          "call": "closest( \"[data-employee-details-close]\" )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/employee-excel-import.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-import-submit"
+      ],
+      "form_names": [
+        "csrf-token"
+      ],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 1,
+          "call": "querySelector( \"#employee-excel-import-form\" )"
+        },
+        {
+          "line": 5,
+          "call": "querySelector( \"[data-import-submit]\" )"
+        },
+        {
+          "line": 9,
+          "call": "querySelector( \"#employee-import-progress\" )"
+        },
+        {
+          "line": 13,
+          "call": "querySelector( \"#employee-import-progress-text\" )"
+        },
+        {
+          "line": 18,
+          "call": "querySelector('meta[name=\"csrf-token\"]')"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/employee-export.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-employee-export-link"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 2,
+          "call": "closest( \"[data-employee-export-link]\" )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/hr-form-live-search.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-employee-pagination",
+        "data-employee-results",
+        "data-employee-search",
+        "data-employee-total",
+        "data-live-employee-filter",
+        "data-live-search-status",
+        "data-pic-filter",
+        "data-reset-employee-filter"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 2,
+          "call": "querySelector( '[data-live-employee-filter]' )"
+        },
+        {
+          "line": 10,
+          "call": "querySelector( '[data-employee-search]' )"
+        },
+        {
+          "line": 14,
+          "call": "querySelector( '[data-pic-filter]' )"
+        },
+        {
+          "line": 18,
+          "call": "querySelector( '[data-employee-results]' )"
+        },
+        {
+          "line": 22,
+          "call": "querySelector( '[data-live-search-status]' )"
+        },
+        {
+          "line": 26,
+          "call": "querySelector( '[data-reset-employee-filter]' )"
+        },
+        {
+          "line": 117,
+          "call": "querySelector( '[data-employee-results]' )"
+        },
+        {
+          "line": 130,
+          "call": "querySelector( '[data-employee-total]' )"
+        },
+        {
+          "line": 135,
+          "call": "querySelectorAll('[data-employee-total]')"
+        },
+        {
+          "line": 199,
+          "call": "closest( '[data-employee-pagination] a' )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/set-pic.js": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 2,
+          "call": "getElementById('set-pic-page')"
+        },
+        {
+          "line": 16,
+          "call": "getElementById( 'pic-employee-search' )"
+        },
+        {
+          "line": 20,
+          "call": "getElementById( 'clear-company-filters' )"
+        },
+        {
+          "line": 24,
+          "call": "getElementById( 'clear-source-filters' )"
+        },
+        {
+          "line": 28,
+          "call": "getElementById( 'clear-division-filters' )"
+        },
+        {
+          "line": 32,
+          "call": "getElementById( 'clear-department-filters' )"
+        },
+        {
+          "line": 36,
+          "call": "getElementById( 'set-pic-division-filter-wrapper' )"
+        },
+        {
+          "line": 40,
+          "call": "getElementById( 'set-pic-department-filter-wrapper' )"
+        },
+        {
+          "line": 44,
+          "call": "getElementById( 'set-pic-division-filter-label' )"
+        },
+        {
+          "line": 48,
+          "call": "getElementById( 'set-pic-department-filter-label' )"
+        },
+        {
+          "line": 52,
+          "call": "getElementById( 'clear-employee-selection' )"
+        },
+        {
+          "line": 56,
+          "call": "getElementById( 'set-pic-table-container' )"
+        },
+        {
+          "line": 60,
+          "call": "getElementById( 'employee-table-loading' )"
+        },
+        {
+          "line": 64,
+          "call": "getElementById( 'employee-result-count' )"
+        },
+        {
+          "line": 68,
+          "call": "getElementById( 'selected-employee-count' )"
+        },
+        {
+          "line": 72,
+          "call": "getElementById( 'assign-pic-button' )"
+        },
+        {
+          "line": 76,
+          "call": "getElementById( 'assign-pic-form' )"
+        },
+        {
+          "line": 80,
+          "call": "getElementById( 'selected-employee-inputs' )"
+        },
+        {
+          "line": 84,
+          "call": "getElementById( 'set-pic-search-status' )"
+        },
+        {
+          "line": 88,
+          "call": "getElementById( 'set-pic-company-filter-label' )"
+        },
+        {
+          "line": 92,
+          "call": "getElementById( 'set-pic-source-filter-label' )"
+        },
+        {
+          "line": 97,
+          "call": "querySelector(\"#set-pic-download\")"
+        },
+        {
+          "line": 127,
+          "call": "querySelectorAll( \".company-filter-checkbox:checked\" )"
+        },
+        {
+          "line": 141,
+          "call": "querySelectorAll( \".source-filter-checkbox:checked\" )"
+        },
+        {
+          "line": 155,
+          "call": "querySelectorAll( \".division-filter-checkbox:checked\" )"
+        },
+        {
+          "line": 169,
+          "call": "querySelectorAll( \".department-filter-checkbox:checked\" )"
+        },
+        {
+          "line": 229,
+          "call": "querySelectorAll( '.company-filter-checkbox' )"
+        },
+        {
+          "line": 237,
+          "call": "querySelectorAll( '.source-filter-checkbox' )"
+        },
+        {
+          "line": 245,
+          "call": "querySelectorAll( '.division-filter-checkbox' )"
+        },
+        {
+          "line": 253,
+          "call": "querySelectorAll( '.department-filter-checkbox' )"
+        },
+        {
+          "line": 555,
+          "call": "getElementById( 'select-all-employees' )"
+        },
+        {
+          "line": 564,
+          "call": "querySelectorAll( '.employee-checkbox' )"
+        },
+        {
+          "line": 609,
+          "call": "querySelectorAll( '.employee-checkbox' )"
+        },
+        {
+          "line": 666,
+          "call": "getElementById( 'select-all-employees' )"
+        },
+        {
+          "line": 717,
+          "call": "querySelectorAll( 'a[href]' )"
+        },
+        {
+          "line": 1165,
+          "call": "querySelectorAll( '.employee-checkbox' )"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/js/sidebar-navigation.js": {
+      "ids": [],
+      "data_attributes": [
+        "data-app-shell",
+        "data-sidebar-close",
+        "data-sidebar-nav-link",
+        "data-sidebar-overlay",
+        "data-sidebar-toggle"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 2,
+          "call": "querySelector(\"[data-app-shell]\")"
+        },
+        {
+          "line": 8,
+          "call": "querySelectorAll(\"[data-sidebar-toggle]\")"
+        },
+        {
+          "line": 9,
+          "call": "querySelectorAll(\"[data-sidebar-close]\")"
+        },
+        {
+          "line": 10,
+          "call": "querySelector(\"[data-sidebar-overlay]\")"
+        },
+        {
+          "line": 11,
+          "call": "querySelectorAll(\"[data-sidebar-nav-link]\")"
+        }
+      ],
+      "alpine_attributes": []
+    },
+    "resources/views/attendance/all-division-attendance.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-layout"
+      ]
+    },
+    "resources/views/attendance/division-preview.blade.php": {
+      "ids": [
+        "attendanceTrendChart"
+      ],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [
+        {
+          "line": 549,
+          "call": "getElementById( 'attendanceTrendChart' )"
+        }
+      ],
+      "alpine_attributes": [
+        "x-layout"
+      ]
+    },
+    "resources/views/auth/login.blade.php": {
+      "ids": [
+        "employee_id",
+        "password"
+      ],
+      "data_attributes": [
+        "data-eye-closed",
+        "data-eye-open",
+        "data-login-button",
+        "data-login-form",
+        "data-login-label",
+        "data-login-spinner",
+        "data-password-toggle",
+        "data-recaptcha-error",
+        "data-recaptcha-token"
+      ],
+      "form_names": [
+        "employee_id",
+        "g-recaptcha-response",
+        "password"
+      ],
+      "routes": [
+        "login"
+      ],
+      "js_dom_calls": [
+        {
+          "line": 373,
+          "call": "querySelector(\"[data-login-form]\")"
+        },
+        {
+          "line": 374,
+          "call": "querySelector(\"#password\")"
+        },
+        {
+          "line": 375,
+          "call": "querySelector(\"[data-password-toggle]\")"
+        },
+        {
+          "line": 376,
+          "call": "querySelector(\"[data-eye-open]\")"
+        },
+        {
+          "line": 377,
+          "call": "querySelector(\"[data-eye-closed]\")"
+        },
+        {
+          "line": 378,
+          "call": "querySelector(\"[data-login-button]\")"
+        },
+        {
+          "line": 379,
+          "call": "querySelector(\"[data-login-spinner]\")"
+        },
+        {
+          "line": 380,
+          "call": "querySelector(\"[data-login-label]\")"
+        },
+        {
+          "line": 412,
+          "call": "querySelector(\"[data-recaptcha-token]\")"
+        },
+        {
+          "line": 413,
+          "call": "querySelector(\"[data-recaptcha-error]\")"
+        }
+      ],
+      "alpine_attributes": [
+        "x-layout"
+      ]
+    },
+    "resources/views/components/app-shell.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-app-shell",
+        "data-sidebar-overlay",
+        "data-sidebar-toggle"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-sidebar"
+      ]
+    },
+    "resources/views/components/dashboard/card.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/dashboard/company-filter.blade.php": {
+      "ids": [
+        "business-unit-filter-button",
+        "business-unit-filter-dropdown",
+        "business-unit-filter-{{ $index }}",
+        "company-filter-button",
+        "company-filter-dropdown",
+        "company-filter-{{ $index }}",
+        "department-filter-button",
+        "department-filter-dropdown",
+        "pic-filter-button",
+        "pic-filter-dropdown",
+        "pic-filter-{{ $index }}",
+        "source-filter-button",
+        "source-filter-dropdown",
+        "source-filter-{{ $index }}"
+      ],
+      "data_attributes": [
+        "data-business-unit-filter-checkbox",
+        "data-business-unit-filter-label",
+        "data-company-filter-checkbox",
+        "data-company-filter-label",
+        "data-dashboard-filters",
+        "data-department-filter-label",
+        "data-department-filter-options",
+        "data-dropdown-toggle",
+        "data-filter-clear",
+        "data-pic-filter-checkbox",
+        "data-pic-filter-label",
+        "data-source-filter-checkbox",
+        "data-source-filter-label"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/dashboard/department-filter-options.blade.php": {
+      "ids": [
+        "{{ $checkboxId }}"
+      ],
+      "data_attributes": [
+        "data-department-filter-checkbox"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/dashboard/employee-details.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-details-empty",
+        "data-details-filter",
+        "data-details-group",
+        "data-details-groups",
+        "data-details-row",
+        "data-details-search",
+        "data-details-search-text",
+        "data-details-status",
+        "data-employee-details-panel"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-3"
+      ]
+    },
+    "resources/views/components/dashboard/progress.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/dashboard/statistics.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-dashboard"
+      ]
+    },
+    "resources/views/components/dashboard/table-results.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-employee-details-button",
+        "data-employee-details-url"
+      ],
+      "form_names": [],
+      "routes": [
+        "dashboard",
+        "dashboard.employee-details"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-auto"
+      ]
+    },
+    "resources/views/components/dashboard/table.blade.php": {
+      "ids": [
+        "employee-details-title",
+        "employee-search"
+      ],
+      "data_attributes": [
+        "data-employee-details-close",
+        "data-employee-details-content",
+        "data-employee-details-modal",
+        "data-employee-export-link",
+        "data-employee-export-url",
+        "data-employee-search-form",
+        "data-employee-search-input",
+        "data-employee-search-loading",
+        "data-employee-search-results",
+        "data-employee-search-status"
+      ],
+      "form_names": [
+        "search"
+      ],
+      "routes": [
+        "dashboard",
+        "dashboard.employee-export"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/form/form-field.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-current-step",
+        "data-employee-form",
+        "data-form-progress-bar",
+        "data-form-progress-count",
+        "data-form-progress-text",
+        "data-next-step",
+        "data-previous-step",
+        "data-save-step-url",
+        "data-state",
+        "data-step-button",
+        "data-step-index",
+        "data-step-save-label",
+        "data-step-save-spinner",
+        "data-submit-form",
+        "data-submit-label",
+        "data-submit-spinner"
+      ],
+      "form_names": [],
+      "routes": [
+        "employee.form.save-step",
+        "employee.form.submit"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-form"
+      ]
+    },
+    "resources/views/components/form/personal-fields.blade.php": {
+      "ids": [
+        "attachment-title",
+        "birth_place",
+        "blood_group",
+        "contact-title",
+        "current_address",
+        "current_kecamatan",
+        "current_kelurahan",
+        "current_kotamadya_kabupaten",
+        "current_postal_code",
+        "current_provinsi",
+        "date_of_birth",
+        "display_name",
+        "document-modal-title",
+        "education-title",
+        "education_end",
+        "education_from",
+        "education_level",
+        "emergency_contact_no",
+        "emergency_full_name",
+        "employee_id",
+        "gender",
+        "identity-title",
+        "institution_name",
+        "ktp_address",
+        "ktp_kecamatan",
+        "ktp_kelurahan",
+        "ktp_kotamadya_kabupaten",
+        "ktp_number",
+        "ktp_provinsi",
+        "major",
+        "marital_status",
+        "mother_full_name",
+        "nationality",
+        "primary_contact_number",
+        "primary_email",
+        "profile-title",
+        "religion",
+        "tax-title",
+        "tax_number",
+        "{{ $field }}"
+      ],
+      "data_attributes": [
+        "data-active",
+        "data-copy-address",
+        "data-document-loading",
+        "data-document-modal",
+        "data-document-modal-close",
+        "data-document-modal-image",
+        "data-document-modal-title",
+        "data-document-preview",
+        "data-document-title",
+        "data-document-url",
+        "data-existing-file",
+        "data-existing-file-name",
+        "data-form-step",
+        "data-step"
+      ],
+      "form_names": [
+        "birth_place",
+        "blood_group",
+        "current_address",
+        "current_kecamatan",
+        "current_kelurahan",
+        "current_kotamadya_kabupaten",
+        "current_postal_code",
+        "current_provinsi",
+        "date_of_birth",
+        "display_name",
+        "education_end",
+        "education_from",
+        "education_level",
+        "emergency_contact_no",
+        "emergency_full_name",
+        "employee_id",
+        "gender",
+        "institution_name",
+        "ktp_address",
+        "ktp_kecamatan",
+        "ktp_kelurahan",
+        "ktp_kotamadya_kabupaten",
+        "ktp_number",
+        "ktp_provinsi",
+        "major",
+        "marital_status",
+        "mother_full_name",
+        "nationality",
+        "primary_contact_number",
+        "primary_email",
+        "religion",
+        "tax_number",
+        "{{ $field }}",
+        "{{ $path ?? '' }}"
+      ],
+      "routes": [
+        "employee.form.document",
+        "hr-form.document"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/layout.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [
+        "csrf-token",
+        "theme-color",
+        "viewport"
+      ],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/setPic/set-pic-table.blade.php": {
+      "ids": [
+        "select-all-employees",
+        "{{ $employee->id }}"
+      ],
+      "data_attributes": [
+        "data-employee-id",
+        "data-employee-row"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-auto"
+      ]
+    },
+    "resources/views/components/sidebar.blade.php": {
+      "ids": [
+        "Combined-Shape",
+        "Page-1",
+        "add"
+      ],
+      "data_attributes": [
+        "data-sidebar-close",
+        "data-sidebar-nav-link"
+      ],
+      "form_names": [],
+      "routes": [
+        "logout"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/components/text-input.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/hr-form/edit.blade.php": {
+      "ids": [
+        "{{ $fieldName }}"
+      ],
+      "data_attributes": [
+        "data-business-unit-field",
+        "data-copy-address",
+        "data-department-field",
+        "data-edit-tab",
+        "data-edit-tab-panel",
+        "data-employee-edit-tabs",
+        "data-field-state",
+        "data-hr-form",
+        "data-hr-personal-form",
+        "data-hr-progress-bar",
+        "data-hr-progress-count",
+        "data-hr-progress-text",
+        "data-hr-progress-track",
+        "data-hr-required-field",
+        "data-initial-department",
+        "data-save-hr-button",
+        "data-save-hr-label",
+        "data-save-hr-spinner",
+        "data-save-personal-button",
+        "data-save-personal-label",
+        "data-save-personal-spinner"
+      ],
+      "form_names": [
+        "${sourceName}",
+        "${targetName}",
+        "_form_section",
+        "_pic_filter",
+        "_search_filter",
+        "{{ $fieldName }}"
+      ],
+      "routes": [
+        "hr-form.index",
+        "hr-form.update",
+        "hr-form.update-personal"
+      ],
+      "js_dom_calls": [
+        {
+          "line": 684,
+          "call": "querySelectorAll( '[data-edit-tab]' )"
+        },
+        {
+          "line": 689,
+          "call": "querySelectorAll( '[data-edit-tab-panel]' )"
+        },
+        {
+          "line": 770,
+          "call": "querySelector( '[data-hr-form]' )"
+        },
+        {
+          "line": 775,
+          "call": "querySelector( '[data-hr-personal-form]' )"
+        },
+        {
+          "line": 780,
+          "call": "querySelector( '[data-hr-progress-text]' )"
+        },
+        {
+          "line": 785,
+          "call": "querySelector( '[data-hr-progress-count]' )"
+        },
+        {
+          "line": 790,
+          "call": "querySelector( '[data-hr-progress-track]' )"
+        },
+        {
+          "line": 795,
+          "call": "querySelector( '[data-hr-progress-bar]' )"
+        },
+        {
+          "line": 852,
+          "call": "querySelectorAll( '[data-hr-required-field]' )"
+        },
+        {
+          "line": 1056,
+          "call": "querySelector( '[data-hr-form]' )"
+        },
+        {
+          "line": 1063,
+          "call": "querySelectorAll( '[data-hr-required-field]' )"
+        },
+        {
+          "line": 1069,
+          "call": "querySelector( '[data-hr-progress-text]' )"
+        },
+        {
+          "line": 1074,
+          "call": "querySelector( '[data-hr-progress-count]' )"
+        },
+        {
+          "line": 1079,
+          "call": "querySelector( '[data-hr-progress-track]' )"
+        },
+        {
+          "line": 1084,
+          "call": "querySelector( '[data-hr-progress-bar]' )"
+        },
+        {
+          "line": 1089,
+          "call": "querySelector( '[data-save-hr-button]' )"
+        },
+        {
+          "line": 1094,
+          "call": "querySelector( '[data-save-hr-spinner]' )"
+        },
+        {
+          "line": 1099,
+          "call": "querySelector( '[data-save-hr-label]' )"
+        },
+        {
+          "line": 1104,
+          "call": "querySelector( '[data-business-unit-field]' )"
+        },
+        {
+          "line": 1109,
+          "call": "querySelector( '[data-department-field]' )"
+        },
+        {
+          "line": 1130,
+          "call": "closest('div')"
+        },
+        {
+          "line": 1131,
+          "call": "querySelector( '[data-field-state]' )"
+        },
+        {
+          "line": 1361,
+          "call": "querySelector( '[data-hr-personal-form]' )"
+        },
+        {
+          "line": 1367,
+          "call": "querySelector( '[data-save-personal-button]' )"
+        },
+        {
+          "line": 1389,
+          "call": "querySelector( '[data-save-personal-spinner]' )"
+        },
+        {
+          "line": 1394,
+          "call": "querySelector( '[data-save-personal-label]' )"
+        },
+        {
+          "line": 1403,
+          "call": "querySelector( '[data-copy-address]' )"
+        },
+        {
+          "line": 1440,
+          "call": "querySelector( `[name=\"${sourceName}\"]` )"
+        },
+        {
+          "line": 1446,
+          "call": "querySelector( `[name=\"${targetName}\"]` )"
+        },
+        {
+          "line": 1482,
+          "call": "querySelector( `[name=\"${sourceName}\"]` )"
+        },
+        {
+          "line": 1507,
+          "call": "querySelectorAll( 'input.filepond[type=\"file\"]' )"
+        }
+      ],
+      "alpine_attributes": [
+        "x-5",
+        "x-app-shell",
+        "x-form",
+        "x-layout",
+        "x-slot:actions"
+      ]
+    },
+    "resources/views/hr-form/index.blade.php": {
+      "ids": [
+        "employee-search",
+        "pic"
+      ],
+      "data_attributes": [
+        "data-employee-pagination",
+        "data-employee-results",
+        "data-employee-search",
+        "data-employee-total",
+        "data-live-employee-filter",
+        "data-live-search-status",
+        "data-pic-filter",
+        "data-reset-employee-filter"
+      ],
+      "form_names": [
+        "pic",
+        "search"
+      ],
+      "routes": [
+        "hr-form.edit",
+        "hr-form.index"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-auto",
+        "x-layout",
+        "x-slot:actions"
+      ]
+    },
+    "resources/views/layouts/app.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [
+        "csrf-token",
+        "viewport"
+      ],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": []
+    },
+    "resources/views/pages/dashboard.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-dashboard-statistics"
+      ],
+      "form_names": [],
+      "routes": [],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-dashboard",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/employee-import.blade.php": {
+      "ids": [
+        "employee-excel-import-form",
+        "employee-import-progress",
+        "employee-import-progress-text",
+        "excel_file",
+        "synchronize-account-button",
+        "synchronize-account-status"
+      ],
+      "data_attributes": [
+        "data-chunk-url",
+        "data-finish-url",
+        "data-import-submit",
+        "data-start-url"
+      ],
+      "form_names": [
+        "excel_file"
+      ],
+      "routes": [
+        "dashboard",
+        "employee.accounts.synchronize.chunk",
+        "employee.accounts.synchronize.start",
+        "employee.import.chunk",
+        "employee.import.finish",
+        "employee.import.start"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-layout",
+        "x-slot:actions"
+      ]
+    },
+    "resources/views/pages/form.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-employee-form"
+      ],
+      "form_names": [],
+      "routes": [
+        "logout"
+      ],
+      "js_dom_calls": [
+        {
+          "line": 110,
+          "call": "querySelector( \"[data-employee-form]\" )"
+        },
+        {
+          "line": 114,
+          "call": "querySelectorAll( 'input.filepond[type=\"file\"]' )"
+        }
+      ],
+      "alpine_attributes": [
+        "x-form",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/progress-report-detail.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [
+        "progress-report.group-employees",
+        "progress-report.index",
+        "progress-report.source-not-completed"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-auto",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/progress-report-employees.blade.php": {
+      "ids": [
+        "employee-details-modal",
+        "employee-details-modal-body",
+        "employee-details-modal-title",
+        "employee-search"
+      ],
+      "data_attributes": [
+        "data-details-empty",
+        "data-details-filter",
+        "data-details-group",
+        "data-details-row",
+        "data-details-search",
+        "data-details-url",
+        "data-employee-details-button",
+        "data-employee-details-close",
+        "data-employee-details-loading",
+        "data-employee-details-panel"
+      ],
+      "form_names": [
+        "search",
+        "status"
+      ],
+      "routes": [
+        "dashboard.employee-details",
+        "progress-report.index",
+        "progress-report.source"
+      ],
+      "js_dom_calls": [
+        {
+          "line": 577,
+          "call": "getElementById('employee-details-modal')"
+        },
+        {
+          "line": 580,
+          "call": "getElementById('employee-details-modal-body')"
+        },
+        {
+          "line": 664,
+          "call": "querySelector( '[data-employee-details-panel]' )"
+        },
+        {
+          "line": 673,
+          "call": "querySelector( '[data-details-search]' )"
+        },
+        {
+          "line": 678,
+          "call": "querySelectorAll( '[data-details-filter]' )"
+        },
+        {
+          "line": 683,
+          "call": "querySelectorAll( '[data-details-row]' )"
+        },
+        {
+          "line": 688,
+          "call": "querySelectorAll( '[data-details-group]' )"
+        },
+        {
+          "line": 693,
+          "call": "querySelector( '[data-details-empty]' )"
+        },
+        {
+          "line": 745,
+          "call": "querySelectorAll( '[data-details-row]' )"
+        },
+        {
+          "line": 951,
+          "call": "closest( '[data-employee-details-button]' )"
+        },
+        {
+          "line": 967,
+          "call": "closest( '[data-employee-details-close]' )"
+        }
+      ],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-auto",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/progress-report-source-not-completed.blade.php": {
+      "ids": [],
+      "data_attributes": [
+        "data-email",
+        "data-employee-row",
+        "data-missing",
+        "data-name",
+        "data-nip",
+        "data-password",
+        "data-reminder-table-body",
+        "data-row-number",
+        "data-teams-reminder"
+      ],
+      "form_names": [
+        "search",
+        "{{ $employeeName }}"
+      ],
+      "routes": [
+        "progress-report.index",
+        "progress-report.source"
+      ],
+      "js_dom_calls": [
+        {
+          "line": 289,
+          "call": "closest( '[data-teams-reminder]' )"
+        },
+        {
+          "line": 405,
+          "call": "closest( '[data-employee-row]' )"
+        },
+        {
+          "line": 410,
+          "call": "querySelector( '[data-reminder-table-body]' )"
+        },
+        {
+          "line": 443,
+          "call": "querySelectorAll( '[data-employee-row]' )"
+        },
+        {
+          "line": 450,
+          "call": "querySelector( '[data-row-number]' )"
+        }
+      ],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-auto",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/progress-report.blade.php": {
+      "ids": [],
+      "data_attributes": [],
+      "form_names": [],
+      "routes": [
+        "progress-report.source"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-auto",
+        "x-layout"
+      ]
+    },
+    "resources/views/pages/set-pic.blade.php": {
+      "ids": [
+        "assign-pic-button",
+        "assign-pic-form",
+        "clear-company-filters",
+        "clear-department-filters",
+        "clear-division-filters",
+        "clear-employee-selection",
+        "clear-source-filters",
+        "company-filter-list",
+        "employee-table-loading",
+        "pic-employee-search",
+        "pic-nip",
+        "selected-employee-count",
+        "selected-employee-inputs",
+        "set-pic-company-filter-button",
+        "set-pic-company-filter-dropdown",
+        "set-pic-company-filter-label",
+        "set-pic-company-filter-{{ $index }}",
+        "set-pic-department-filter-button",
+        "set-pic-department-filter-dropdown",
+        "set-pic-department-filter-label",
+        "set-pic-department-filter-wrapper",
+        "set-pic-department-filter-{{ $index }}",
+        "set-pic-division-filter-button",
+        "set-pic-division-filter-dropdown",
+        "set-pic-division-filter-label",
+        "set-pic-division-filter-wrapper",
+        "set-pic-division-filter-{{ $index }}",
+        "set-pic-download",
+        "set-pic-page",
+        "set-pic-search-status",
+        "set-pic-source-filter-button",
+        "set-pic-source-filter-dropdown",
+        "set-pic-source-filter-label",
+        "set-pic-source-filter-{{ $index }}",
+        "set-pic-table-container",
+        "source-filter-list"
+      ],
+      "data_attributes": [
+        "data-dropdown-toggle",
+        "data-endpoint"
+      ],
+      "form_names": [
+        "companies[]",
+        "departments[]",
+        "divisions[]",
+        "file",
+        "pic_nip",
+        "sources[]"
+      ],
+      "routes": [
+        "set-pic.assign",
+        "set-pic.download",
+        "set-pic.index",
+        "set-pic.upload"
+      ],
+      "js_dom_calls": [],
+      "alpine_attributes": [
+        "x-app-shell",
+        "x-layout"
+      ]
+    }
+  }
+}

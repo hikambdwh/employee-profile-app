@@ -1,7 +1,18 @@
 {
+  "resources/css/admin.css": {
+    "file": "assets/admin-CzEO4V_a.css",
+    "src": "resources/css/admin.css",
+    "isEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-BtgiCTdA.css",
+    "file": "assets/app-BWZASEoN.css",
     "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/admin.js": {
+    "file": "assets/admin-ByHc0tE6.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
     "isEntry": true
   },
   "resources/js/app.js": {

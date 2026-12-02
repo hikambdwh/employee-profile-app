@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T04:24:26.174215+00:00",
+  "title": "Design System: Kanmo Group Admin/OD Workspace",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "Kanmo orange",
+        "canonical": "#f15a24",
+        "tonalRamp": [
+          "oklch(15% 0.0982 38.21)",
+          "oklch(26% 0.1701 38.21)",
+          "oklch(37% 0.1963 38.21)",
+          "oklch(48% 0.1963 38.21)",
+          "oklch(59% 0.1963 38.21)",
+          "oklch(70% 0.1963 38.21)",
+          "oklch(82% 0.1767 38.21)",
+          "oklch(95% 0.0491 38.21)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Kanmo action ink",
+        "canonical": "#b73512",
+        "tonalRamp": [
+          "oklch(15% 0.0861 34.86)",
+          "oklch(26% 0.1492 34.86)",
+          "oklch(37% 0.1721 34.86)",
+          "oklch(48% 0.1721 34.86)",
+          "oklch(59% 0.1721 34.86)",
+          "oklch(70% 0.1721 34.86)",
+          "oklch(82% 0.1549 34.86)",
+          "oklch(95% 0.0430 34.86)"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Deep action ink",
+        "canonical": "#922f16",
+        "tonalRamp": [
+          "oklch(15% 0.0691 34.94)",
+          "oklch(26% 0.1198 34.94)",
+          "oklch(37% 0.1382 34.94)",
+          "oklch(48% 0.1382 34.94)",
+          "oklch(59% 0.1382 34.94)",
+          "oklch(70% 0.1382 34.94)",
+          "oklch(82% 0.1244 34.94)",
+          "oklch(95% 0.0346 34.94)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Workspace canvas",
+        "canonical": "#f7f8fa",
+        "tonalRamp": [
+          "oklch(15% 0.0014 264.54)",
+          "oklch(26% 0.0025 264.54)",
+          "oklch(37% 0.0029 264.54)",
+          "oklch(48% 0.0029 264.54)",
+          "oklch(59% 0.0029 264.54)",
+          "oklch(70% 0.0029 264.54)",
+          "oklch(82% 0.0026 264.54)",
+          "oklch(95% 0.0007 264.54)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(26% 0.0000 89.88)",
+          "oklch(37% 0.0000 89.88)",
+          "oklch(48% 0.0000 89.88)",
+          "oklch(59% 0.0000 89.88)",
+          "oklch(70% 0.0000 89.88)",
+          "oklch(82% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Quiet raised surface",
+        "canonical": "#f2f4f7",
+        "tonalRamp": [
+          "oklch(15% 0.0023 258.32)",
+          "oklch(26% 0.0039 258.32)",
+          "oklch(37% 0.0045 258.32)",
+          "oklch(48% 0.0045 258.32)",
+          "oklch(59% 0.0045 258.32)",
+          "oklch(70% 0.0045 258.32)",
+          "oklch(82% 0.0041 258.32)",
+          "oklch(95% 0.0011 258.32)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Primary ink",
+        "canonical": "#182230",
+        "tonalRamp": [
+          "oklch(15% 0.0152 256.86)",
+          "oklch(26% 0.0263 256.86)",
+          "oklch(37% 0.0304 256.86)",
+          "oklch(48% 0.0304 256.86)",
+          "oklch(59% 0.0304 256.86)",
+          "oklch(70% 0.0304 256.86)",
+          "oklch(82% 0.0273 256.86)",
+          "oklch(95% 0.0076 256.86)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary ink",
+        "canonical": "#667085",
+        "tonalRamp": [
+          "oklch(15% 0.0175 265.11)",
+          "oklch(26% 0.0304 265.11)",
+          "oklch(37% 0.0350 265.11)",
+          "oklch(48% 0.0350 265.11)",
+          "oklch(59% 0.0350 265.11)",
+          "oklch(70% 0.0350 265.11)",
+          "oklch(82% 0.0315 265.11)",
+          "oklch(95% 0.0088 265.11)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e7ec",
+        "tonalRamp": [
+          "oklch(15% 0.0037 260.73)",
+          "oklch(26% 0.0065 260.73)",
+          "oklch(37% 0.0075 260.73)",
+          "oklch(48% 0.0075 260.73)",
+          "oklch(59% 0.0075 260.73)",
+          "oklch(70% 0.0075 260.73)",
+          "oklch(82% 0.0067 260.73)",
+          "oklch(95% 0.0019 260.73)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control edge",
+        "canonical": "#858e9e",
+        "tonalRamp": [
+          "oklch(15% 0.0131 262.05)",
+          "oklch(26% 0.0226 262.05)",
+          "oklch(37% 0.0261 262.05)",
+          "oklch(48% 0.0261 262.05)",
+          "oklch(59% 0.0261 262.05)",
+          "oklch(70% 0.0261 262.05)",
+          "oklch(82% 0.0235 262.05)",
+          "oklch(95% 0.0065 262.05)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Completion green",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "oklch(15% 0.0686 150.07)",
+          "oklch(26% 0.1188 150.07)",
+          "oklch(37% 0.1371 150.07)",
+          "oklch(48% 0.1371 150.07)",
+          "oklch(59% 0.1371 150.07)",
+          "oklch(70% 0.1371 150.07)",
+          "oklch(82% 0.1234 150.07)",
+          "oklch(95% 0.0343 150.07)"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Attention amber",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "oklch(15% 0.0728 49.00)",
+          "oklch(26% 0.1261 49.00)",
+          "oklch(37% 0.1455 49.00)",
+          "oklch(48% 0.1455 49.00)",
+          "oklch(59% 0.1455 49.00)",
+          "oklch(70% 0.1455 49.00)",
+          "oklch(82% 0.1310 49.00)",
+          "oklch(95% 0.0364 49.00)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Error red",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "oklch(15% 0.0952 27.52)",
+          "oklch(26% 0.1651 27.52)",
+          "oklch(37% 0.1905 27.52)",
+          "oklch(48% 0.1905 27.52)",
+          "oklch(59% 0.1905 27.52)",
+          "oklch(70% 0.1905 27.52)",
+          "oklch(82% 0.1714 27.52)",
+          "oklch(95% 0.0476 27.52)"
+        ]
+      },
+      "selection": {
+        "role": "primary",
+        "displayName": "Warm selection wash",
+        "canonical": "#fff4ed",
+        "tonalRamp": [
+          "oklch(15% 0.0076 54.93)",
+          "oklch(26% 0.0131 54.93)",
+          "oklch(37% 0.0151 54.93)",
+          "oklch(48% 0.0151 54.93)",
+          "oklch(59% 0.0151 54.93)",
+          "oklch(70% 0.0151 54.93)",
+          "oklch(82% 0.0136 54.93)",
+          "oklch(95% 0.0038 54.93)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Keyboard focus ink",
+        "canonical": "#b73512",
+        "tonalRamp": [
+          "oklch(15% 0.0861 34.86)",
+          "oklch(26% 0.1492 34.86)",
+          "oklch(37% 0.1721 34.86)",
+          "oklch(48% 0.1721 34.86)",
+          "oklch(59% 0.1721 34.86)",
+          "oklch(70% 0.1721 34.86)",
+          "oklch(82% 0.1549 34.86)",
+          "oklch(95% 0.0430 34.86)"
+        ]
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Navigation veil",
+        "canonical": "rgb(24 34 48 / 40%)",
+        "tonalRamp": [
+          "oklch(15% 0.0152 256.86)",
+          "oklch(26% 0.0263 256.86)",
+          "oklch(37% 0.0304 256.86)",
+          "oklch(48% 0.0304 256.86)",
+          "oklch(59% 0.0304 256.86)",
+          "oklch(70% 0.0304 256.86)",
+          "oklch(82% 0.0273 256.86)",
+          "oklch(95% 0.0076 256.86)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Page title",
+        "purpose": "Single topbar heading; compact at mobile."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Admin chrome and explicitly opted-in components."
+      },
+      "control": {
+        "displayName": "Control and data",
+        "purpose": "Buttons, navigation, and compact table data."
+      },
+      "label": {
+        "displayName": "Label and metadata",
+        "purpose": "Table headings and small supporting roles."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mobile-drawer",
+        "value": "0 8px 24px rgb(24 34 48 / 10%)",
+        "purpose": "Open mobile navigation only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-duration",
+        "value": "150ms",
+        "purpose": "Color/background/border state feedback."
+      },
+      {
+        "name": "state-easing",
+        "value": "ease-out",
+        "purpose": "Button and navigation feedback."
+      },
+      {
+        "name": "loading-spinner",
+        "value": "900ms linear infinite",
+        "purpose": "Functional loading indicator; disabled for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-controls",
+        "value": "640px"
+      },
+      {
+        "name": "desktop-navigation",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Admin-only primary action; standalone preview of the implemented component.",
+      "html": "<button class=\"ds-primary\">Save changes</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;min-height:36px;gap:8px;padding:8px 12px;border:1px solid #b73512;border-radius:6px;background:#b73512;color:#ffffff;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out;}.ds-primary:hover{background:#922f16;border-color:#922f16;}.ds-primary:active{background:#922f16;}.ds-primary:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-primary:disabled{opacity:.55;cursor:not-allowed;}@media(max-width:639px){.ds-primary{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none;}}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Admin-only secondary action; standalone preview of the implemented component.",
+      "html": "<button class=\"ds-secondary\">Secondary action</button>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:36px;gap:8px;padding:8px 12px;border:1px solid #858e9e;border-radius:6px;background:#ffffff;color:#182230;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out;}.ds-secondary:hover{background:#f2f4f7;}.ds-secondary:active{background:#e4e7ec;}.ds-secondary:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-secondary:disabled{opacity:.55;cursor:not-allowed;}@media(max-width:639px){.ds-secondary{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-secondary{transition:none;}}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Admin-only ghost action; standalone preview of the implemented component.",
+      "html": "<button class=\"ds-ghost\">Quiet action</button>",
+      "css": ".ds-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:36px;gap:8px;padding:8px 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:#182230;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out;}.ds-ghost:hover{background:#f2f4f7;}.ds-ghost:active{background:#e4e7ec;}.ds-ghost:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-ghost:disabled{opacity:.55;cursor:not-allowed;}@media(max-width:639px){.ds-ghost{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-ghost{transition:none;}}"
+    },
+    {
+      "name": "Danger button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Admin-only danger action; standalone preview of the implemented component.",
+      "html": "<button class=\"ds-danger\">Remove</button>",
+      "css": ".ds-danger{display:inline-flex;align-items:center;justify-content:center;min-height:36px;gap:8px;padding:8px 12px;border:1px solid #b91c1c;border-radius:6px;background:#ffffff;color:#b91c1c;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out;}.ds-danger:hover{background:#f2f4f7;}.ds-danger:active{background:#e4e7ec;}.ds-danger:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-danger:disabled{opacity:.55;cursor:not-allowed;}@media(max-width:639px){.ds-danger{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-danger{transition:none;}}"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Explicitly styled admin field with caller-supplied label and error semantics.",
+      "html": "<label class=\"ds-label\" for=\"ds-search\">Search employee</label><input class=\"ds-input\" id=\"ds-search\" type=\"search\" placeholder=\"Search by name or Employee ID\">",
+      "css": ".ds-label{display:block;margin-bottom:8px;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:#182230;}.ds-input{width:100%;min-width:0;min-height:36px;padding:8px 12px;border:1px solid #858e9e;border-radius:6px;background:#fff;color:#182230;caret-color:#b73512;font:400 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;}.ds-input::placeholder{color:#667085;opacity:1;}.ds-input:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-input[aria-invalid=\"true\"]{border-color:#b91c1c;}.ds-input:disabled{background:#f2f4f7;color:#667085;cursor:not-allowed;}@media(max-width:639px){.ds-input{min-height:44px;}}"
+    },
+    {
+      "name": "Active navigation",
+      "kind": "nav",
+      "description": "Neutral navigation with a restrained Kanmo selection state.",
+      "html": "<a class=\"ds-nav\" href=\"#preview\" aria-current=\"page\"><svg class=\"ds-nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z\"/></svg>Dashboard</a>",
+      "css": ".ds-nav{display:flex;min-height:36px;align-items:center;gap:12px;padding:8px 12px;border:1px solid transparent;border-radius:6px;text-decoration:none;color:#667085;font:500 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;transition:color 150ms ease-out,background-color 150ms ease-out;}.ds-nav:hover{background:#f2f4f7;color:#182230;}.ds-nav[aria-current=\"page\"]{background:#fff4ed;color:#b73512;border-color:#e4e7ec;}.ds-nav:focus-visible{outline:2px solid #b73512;outline-offset:2px;}.ds-nav-icon{width:20px;height:20px;flex:0 0 20px;}@media(max-width:639px){.ds-nav{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-nav{transition:none;}}"
+    },
+    {
+      "name": "Data panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat, bordered section with compact header and padded body.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-head\"><h2 class=\"ds-panel-title\">Employee directory</h2><p class=\"ds-panel-description\">Synthetic component preview</p></header><div class=\"ds-panel-body\">Panel content</div></section>",
+      "css": ".ds-panel{min-width:0;border:1px solid #e4e7ec;border-radius:8px;background:#fff;color:#182230;font:400 14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;}.ds-panel-head{padding:16px;border-bottom:1px solid #e4e7ec;}.ds-panel-title{margin:0;font-size:14px;font-weight:600;}.ds-panel-description{margin:4px 0 0;color:#667085;font-size:13px;}.ds-panel-body{padding:16px;}"
+    },
+    {
+      "name": "Field completion progress",
+      "kind": "custom",
+      "description": "Labeled, numeric progress with an unanimated semantic fill.",
+      "html": "<div class=\"ds-progress\"><div class=\"ds-progress-meta\"><span>Required fields completed</span><span>75,00%</span></div><div class=\"ds-progress-track\" role=\"progressbar\" aria-label=\"Required fields completed\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"75\"><div class=\"ds-progress-fill\"></div></div></div>",
+      "css": ".ds-progress{display:grid;gap:8px;font:400 14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:#182230;font-variant-numeric:tabular-nums;}.ds-progress-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;}.ds-progress-track{width:100%;height:8px;overflow:hidden;border:0;border-radius:6px;background:#e4e7ec;}.ds-progress-fill{height:100%;width:75%;background:#15803d;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "People Operations Workspace",
+    "overview": "This document describes the implemented Phase 2 Admin/OD foundation: restrained\nsurfaces, readable data, compact controls, and a consistent outline icon vocabulary.\nIt governs only the new opt-in admin components. No application page has adopted this\nfoundation yet; the current evidence is a synthetic Blade component gallery.\n\nExisting employee forms, HR form content, login, attendance previews, shared global\nstyles, backend behavior, and authorization remain outside this design system.\nThe foundation is a separate entry and component family, rather than a replacement\nrulebook for the application's legacy classes.",
+    "keyCharacteristics": [
+      "Neutral canvas and white surfaces with restrained Kanmo accents.",
+      "Inter typography, compact controls, and tabular data numerals.",
+      "Explicit admin component styling with protected form islands.",
+      "Responsive navigation and locally scrolling tables."
+    ],
+    "rules": [
+      {
+        "name": "The Accent Has a Job Rule",
+        "body": "Use Kanmo action ink for primary actions, active\nnavigation, selected context, and focus; leave ordinary surfaces neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Explicit Typography Rule",
+        "body": "Apply the admin type vocabulary only to admin\nchrome and named admin components; the main content slot receives no typography reset.",
+        "section": "typography"
+      },
+      {
+        "name": "The Local Overflow Rule",
+        "body": "A narrow viewport scrolls the data region; the page\nshell itself must remain within the viewport.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Workspace Rule",
+        "body": "Keep ordinary panels and controls flat; elevation\nindicates the open navigation layer, rather than decorating every container.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do opt in through the admin layout and explicit admin component classes.",
+      "Do preserve source values, labels, DOM contracts, and existing interaction behavior.",
+      "Do keep identity, IDs, and status readable while scrolling tables locally on narrow screens.",
+      "Do retain visible keyboard focus and textual state labels.",
+      "Do keep HR form content and the employee form in their existing styling island."
+    ],
+    "donts": [
+      "Don't apply this document to employee forms, login, attendance previews, or legacy global classes.",
+      "Don't introduce global resets or generic descendant input/section styling under the admin scope.",
+      "Don't add decorative gradients, glass effects, colored shadows, emoji icons, or marketing imagery.",
+      "Don't invent completion data, trends, or application claims from the synthetic gallery.",
+      "Don't treat the foundation preview as a completed Dashboard pilot or a verified live regression suite."
+    ]
+  }
+}
