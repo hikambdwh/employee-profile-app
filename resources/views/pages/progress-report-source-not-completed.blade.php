@@ -96,33 +96,21 @@
                 <table class="admin-table admin-list-table admin-table--employees">
                     <thead class="border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th scope="col" class="text-center">
-                                No.
-                            </th>
+                            <x-sort-heading type="number" class="text-center">No.</x-sort-heading>
 
                             <th scope="col" class="text-center">
                                 Reminder
                             </th>
 
-                            <th scope="col">
-                                Name
-                            </th>
+                            <x-sort-heading>Name</x-sort-heading>
 
-                            <th scope="col">
-                                Division
-                            </th>
+                            <x-sort-heading>Division</x-sort-heading>
 
-                            <th scope="col">
-                                Department
-                            </th>
+                            <x-sort-heading>Department</x-sort-heading>
 
-                            <th scope="col">
-                                Email
-                            </th>
+                            <x-sort-heading>Email</x-sort-heading>
 
-                            <th scope="col">
-                                Data
-                            </th>
+                            <x-sort-heading type="number">Data</x-sort-heading>
                         </tr>
                     </thead>
 
@@ -142,7 +130,7 @@
 
                             <tr class="transition-colors hover:bg-slate-50" data-employee-row>
                                 {{-- No --}}
-                                <td class="px-4 py-4 text-center">
+                                <td class="px-4 py-4 text-center" data-sort-value="{{ $loop->index + 1 }}">
                                     <span
                                         class="inline-flex items-center justify-center h-8 px-2 text-xs font-bold rounded-lg min-w-8 bg-stone-100 text-slate-600"
                                         data-row-number>
@@ -177,7 +165,7 @@
                                 </td>
 
                                 {{-- Name --}}
-                                <td class="px-4 py-4">
+                                <td class="px-4 py-4" data-sort-value="{{ $employeeName }}">
                                     <p class="text-sm font-semibold text-slate-900">
                                         {{ $employeeName }}
                                     </p>
@@ -211,7 +199,7 @@
                                 </td>
 
                                 {{-- Missing Employee Data --}}
-                                <td class="px-4 py-4">
+                                <td class="px-4 py-4" data-sort-value="{{ count($missingLabels) }}">
                                     @if (count($missingFields) > 0)
                                         <div
                                             class="flex

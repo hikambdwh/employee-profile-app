@@ -12,29 +12,17 @@
                 <table class="admin-table admin-list-table">
                     <thead class="text-center border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th scope="col" class="text-center">
-                                No.
-                            </th>
+                            <x-sort-heading type="number" class="text-center">No.</x-sort-heading>
 
-                            <th scope="col">
-                                Source
-                            </th>
+                            <x-sort-heading>Source</x-sort-heading>
 
-                            <th scope="col">
-                                Headcount
-                            </th>
+                            <x-sort-heading type="number">Headcount</x-sort-heading>
 
-                            <th scope="col">
-                                Completed
-                            </th>
+                            <x-sort-heading type="number">Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Not Completed
-                            </th>
+                            <x-sort-heading type="number">Not Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Fields completed (%)
-                            </th>
+                            <x-sort-heading type="number">Fields completed (%)</x-sort-heading>
                         </tr>
                     </thead>
 
@@ -79,7 +67,7 @@
                             }"
                                 tabindex="0" role="link"
                                 class="transition-colors cursor-pointer hover:bg-slate-200 focus:bg-kanmo-50/60 focus:outline-none">
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $loop->iteration }}">
                                     <span class="items-center px-2 text-xs font-bold text-slate-600">
                                         {{ $loop->iteration }}
                                     </span>
@@ -92,28 +80,28 @@
                                     </span>
                                 </td>
 
-                                <td class="px-2 py-1 text-center">
+                                <td class="px-2 py-1 text-center" data-sort-value="{{ $report['headcount'] }}">
                                     <span
                                         class="text-sm font-semibold text-slate-700">
                                         {{ number_format($report['headcount'], 0, ',', '.') }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 py-1 text-center">
+                                <td class="px-2 py-1 text-center" data-sort-value="{{ $report['completed'] }}">
                                     <span
                                         class="text-sm font-bold text-emerald-600">
                                         {{ number_format($report['completed'], 0, ',', '.') }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 py-1 text-center">
+                                <td class="px-2 py-1 text-center" data-sort-value="{{ $report['not_completed'] }}">
                                     <span
                                         class="text-sm font-bold text-rose-600">
                                         {{ number_format($report['not_completed'], 0, ',', '.') }}
                                     </span>
                                 </td>
 
-                                <td class="px-2 py-1">
+                                <td class="px-2 py-1" data-sort-value="{{ $percentage }}">
                                     <div class="min-w-[164px]">
                                         <div
                                             class="flex items-center justify-between gap-4 mb-2">
@@ -225,29 +213,17 @@
                 <table class="admin-table admin-list-table">
                     <thead class="text-center border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th scope="col">
-                                No.
-                            </th>
+                            <x-sort-heading type="number">No.</x-sort-heading>
 
-                            <th scope="col">
-                                PIC
-                            </th>
+                            <x-sort-heading>PIC</x-sort-heading>
 
-                            <th scope="col">
-                                Headcount
-                            </th>
+                            <x-sort-heading type="number">Headcount</x-sort-heading>
 
-                            <th scope="col">
-                                Completed
-                            </th>
+                            <x-sort-heading type="number">Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Not Completed
-                            </th>
+                            <x-sort-heading type="number">Not Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Fields completed (%)
-                            </th>
+                            <x-sort-heading type="number">Fields completed (%)</x-sort-heading>
                         </tr>
                     </thead>
 
@@ -288,7 +264,7 @@
 
                             <tr class="transition-colors hover:bg-slate-50">
                                 {{-- No --}}
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $loop->iteration }}">
                                     <span
                                         class="text-xs font-bold text-slate-600">
                                         {{ $loop->iteration }}
@@ -335,24 +311,24 @@
 
                                 {{-- Headcount --}}
                                 <td
-                                    class="px-4 py-3 text-sm font-semibold text-center text-slate-700">
+                                    class="px-4 py-3 text-sm font-semibold text-center text-slate-700" data-sort-value="{{ $report['headcount'] }}">
                                     {{ number_format($report['headcount'], 0, ',', '.') }}
                                 </td>
 
                                 {{-- Completed --}}
                                 <td
-                                    class="px-4 py-3 text-sm font-bold text-center text-emerald-600">
+                                    class="px-4 py-3 text-sm font-bold text-center text-emerald-600" data-sort-value="{{ $report['completed'] }}">
                                     {{ number_format($report['completed'], 0, ',', '.') }}
                                 </td>
 
                                 {{-- Not completed --}}
                                 <td
-                                    class="px-4 py-3 text-sm font-bold text-center text-rose-600">
+                                    class="px-4 py-3 text-sm font-bold text-center text-rose-600" data-sort-value="{{ $report['not_completed'] }}">
                                     {{ number_format($report['not_completed'], 0, ',', '.') }}
                                 </td>
 
                                 {{-- Percentage --}}
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-sort-value="{{ $percentage }}">
                                     <div class="min-w-[164px]">
                                         <div
                                             class="flex items-center justify-between gap-4 mb-2">

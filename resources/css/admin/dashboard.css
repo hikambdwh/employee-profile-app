@@ -9,7 +9,7 @@
 }
 .admin-workspace .dashboard-metrics {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
     gap: 1px;
     background: var(--admin-border);

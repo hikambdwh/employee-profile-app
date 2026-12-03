@@ -104,9 +104,7 @@
     <table class="admin-table admin-list-table admin-table--employees">
         <thead class="border-b text-center border-stone-200 bg-stone-50/90">
             <tr>
-                <th scope="col" class="text-center">
-                    No.
-                </th>
+                <x-sort-heading type="number" class="text-center">No.</x-sort-heading>
 
                 <th scope="col" class="text-center">
                     <input type="checkbox" id="select-all-employees"
@@ -115,23 +113,13 @@
                         aria-label="Select all employee on this page">
                 </th>
 
-                <th scope="col">
-                    Employee
-                </th>
-                <th scope="col">
-                    Company
-                </th>
+                <x-sort-heading>Employee</x-sort-heading>
+                <x-sort-heading>Company</x-sort-heading>
 
-                <th scope="col">
-                    Source
-                </th>
-                <th scope="col">
-                    Division
-                </th>
+                <x-sort-heading>Source</x-sort-heading>
+                <x-sort-heading>Division</x-sort-heading>
 
-                <th scope="col">
-                    Department
-                </th>
+                <x-sort-heading>Department</x-sort-heading>
 
             </tr>
         </thead>
@@ -158,7 +146,7 @@
                             aria-label="Select {{ $employeeName }}">
                     </td>
 
-                    <td class="px-4 py-2">
+                    <td class="px-4 py-2" data-sort-value="{{ $employeeName }}">
                         <div class="flex items-center gap-3">
 
                             <div class="min-w-0">

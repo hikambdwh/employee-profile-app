@@ -1,3 +1,4 @@
+import './table-sort';
 // Optional admin entry. Existing navigation handlers in app.js keep their contract.
 // This module only adds accessibility state to the new admin shell.
 document.addEventListener('DOMContentLoaded', () => {

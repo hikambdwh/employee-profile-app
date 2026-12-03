@@ -7,16 +7,22 @@
 <x-admin.table label="Employee profiles and completion" class="dashboard-table">
     <thead>
         <tr>
-            @foreach (['No.', 'Employee', 'PIC', 'Source', 'Employee data', 'HR data', 'Overall completion', 'Details', 'Employment status'] as $heading)
-                <th scope="col">{{ $heading }}</th>
-            @endforeach
+            <x-sort-heading type="number">No.</x-sort-heading>
+            <x-sort-heading>Employee</x-sort-heading>
+            <x-sort-heading>PIC</x-sort-heading>
+            <x-sort-heading>Source</x-sort-heading>
+            <x-sort-heading type="number">Employee data</x-sort-heading>
+            <x-sort-heading type="number">HR data</x-sort-heading>
+            <x-sort-heading type="number">Overall completion</x-sort-heading>
+            <th scope="col">Details</th>
+            <x-sort-heading>Employment status</x-sort-heading>
         </tr>
     </thead>
     <tbody>
         @forelse ($employees as $employee)
             <tr>
                 <td>{{ $employees->firstItem() + $loop->index }}</td>
-                <td class="admin-table__identity">
+                <td class="admin-table__identity" data-sort-value="{{ $employee->display_name ?: 'Tanpa Nama' }}">
                     <strong>{{ $employee->display_name ?: 'Tanpa Nama' }}</strong>
                     <div class="admin-table__secondary">NIP {{ $employee->employee_id }}</div>
                 </td>
@@ -36,7 +42,7 @@
                             default => 'Needs completion',
                         };
                     @endphp
-                    <td class="dashboard-completion">
+                    <td class="dashboard-completion" data-sort-value="{{ $value }}">
                         <div class="dashboard-completion__values">
                             <strong>{{ number_format($value, 2, ',', '.') }}%</strong>
                             <span class="admin-table__secondary">{{ $filled }}/{{ $total }}</span>

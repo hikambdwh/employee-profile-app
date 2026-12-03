@@ -21,29 +21,17 @@
 
                     <thead class="text-center border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th scope="col">
-                                No.
-                            </th>
+                            <x-sort-heading type="number">No.</x-sort-heading>
 
-                            <th scope="col">
-                                {{ $dimensionLabel }}
-                            </th>
+                            <x-sort-heading>{{ $dimensionLabel }}</x-sort-heading>
 
-                            <th scope="col">
-                                Headcount
-                            </th>
+                            <x-sort-heading type="number">Headcount</x-sort-heading>
 
-                            <th scope="col">
-                                Completed
-                            </th>
+                            <x-sort-heading type="number">Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Not Completed
-                            </th>
+                            <x-sort-heading type="number">Not Completed</x-sort-heading>
 
-                            <th scope="col">
-                                Fields completed (%)
-                            </th>
+                            <x-sort-heading type="number">Fields completed (%)</x-sort-heading>
                         </tr>
                     </thead>
 
@@ -102,7 +90,7 @@
                             @endphp
 
                             <tr>
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $loop->iteration }}">
                                     {{ $loop->iteration }}
                                 </td>
 
@@ -124,7 +112,7 @@
                                     </div>
                                 </td>
 
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $report['headcount'] }}">
                                     <a href="{{ $headcountUrl }}" onclick="event.stopPropagation()"
                                         class="admin-report-link"
                                         title="View all employees">
@@ -132,7 +120,7 @@
                                     </a>
                                 </td>
 
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $report['completed'] }}">
                                     <a href="{{ $completedUrl }}" onclick="event.stopPropagation()"
                                         class="admin-report-link"
                                         title="View completed employees">
@@ -140,7 +128,7 @@
                                     </a>
                                 </td>
 
-                                <td class="px-4 py-3 text-center">
+                                <td class="px-4 py-3 text-center" data-sort-value="{{ $report['not_completed'] }}">
                                     <a href="{{ $notCompletedUrl }}" onclick="event.stopPropagation()"
                                         class="admin-report-link"
                                         title="View employees that are not completed">
@@ -148,7 +136,7 @@
                                     </a>
                                 </td>
 
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-sort-value="{{ $percentage }}">
                                     <div class="min-w-[164px]">
                                         <div class="flex items-center justify-between mb-2">
                                             <span

@@ -89,12 +89,9 @@
                     <table class="admin-table admin-list-table">
                         <thead class="border-b border-slate-200 bg-slate-50/90">
                             <tr>
-                                <th scope="col" class="text-center">
-                                    No.</th>
-                                <th scope="col">
-                                    Employee</th>
-                                <th scope="col">
-                                    PIC</th>
+                                <x-sort-heading type="number" class="text-center">No.</x-sort-heading>
+                                <x-sort-heading>Employee</x-sort-heading>
+                                <x-sort-heading>PIC</x-sort-heading>
                                 <th scope="col">
                                     Action</th>
                             </tr>
@@ -114,7 +111,7 @@
                                         {{ $employees->firstItem() + $loop->index }}
                                     </td>
 
-                                    <td class="px-5 py-3">
+                                    <td class="px-5 py-3" data-sort-value="{{ $employeeName }}">
                                         <div class="flex items-center gap-3">
 
                                             <div class="min-w-0">
