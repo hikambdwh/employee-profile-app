@@ -12,11 +12,10 @@
     'selectedSources' => [],
 ])
 
-<div class="flex flex-wrap items-center ml-7 gap-4 p-4" data-dashboard-filters>
+<div class="admin-toolbar" data-dashboard-filters>
     {{-- SOURCE --}}
     <div>
-        <button id="source-filter-button" data-dropdown-toggle="source-filter-dropdown" class="kanmo-btn-primary"
-            type="button">
+        <x-admin.filter data-dropdown-placement="bottom-start" id="source-filter-button" target="source-filter-dropdown">
             <span data-source-filter-label>
                 @if (count($selectedSources) > 0)
                     Source ({{ count($selectedSources) }})
@@ -24,16 +23,10 @@
                     Filter Source
                 @endif
             </span>
-    
-            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
+        </x-admin.filter>
     
         <div id="source-filter-dropdown"
-            class="z-20 hidden min-w-72 rounded-xl
-               border border-kanmo-200 bg-white
-               p-4 shadow-lg">
+            class="hidden dashboard-filter-menu">
             <div class="mb-3 flex items-center justify-between">
                 <div>
                     <h6 class="text-sm font-bold text-gray-900">
@@ -75,20 +68,14 @@
     </div>
     {{-- COMPANY --}}
     <div>
-        <button id="company-filter-button" data-dropdown-toggle="company-filter-dropdown" class="kanmo-btn-primary"
-            type="button">
+        <x-admin.filter data-dropdown-placement="bottom-start" id="company-filter-button" target="company-filter-dropdown">
             <span data-company-filter-label>
                 Filter Company
             </span>
-
-            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
+        </x-admin.filter>
 
         <div id="company-filter-dropdown"
-            class="z-20 hidden min-w-72 rounded-xl border
-                   border-kanmo-200 bg-white p-4 shadow-lg">
+            class="hidden dashboard-filter-menu">
             <div class="mb-3 flex items-center justify-between">
                 <h6 class="text-sm font-bold text-gray-900">
                     Company
@@ -118,20 +105,14 @@
 
     {{-- BUSINESS UNIT / DIVISION --}}
     <div>
-        <button id="business-unit-filter-button" data-dropdown-toggle="business-unit-filter-dropdown"
-            class="kanmo-btn-primary" type="button">
+        <x-admin.filter data-dropdown-placement="bottom-start" id="business-unit-filter-button" target="business-unit-filter-dropdown">
             <span data-business-unit-filter-label>
                 Filter Division
             </span>
-
-            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
+        </x-admin.filter>
 
         <div id="business-unit-filter-dropdown"
-            class="z-20 hidden min-w-80 rounded-xl border
-                   border-kanmo-200 bg-white p-4 shadow-lg">
+            class="hidden dashboard-filter-menu">
             <div class="mb-3 flex items-center justify-between">
                 <h6 class="text-sm font-bold text-gray-900">
                     Division / Business Unit
@@ -167,20 +148,14 @@
 
     {{-- DEPARTMENT --}}
     <div>
-        <button id="department-filter-button" data-dropdown-toggle="department-filter-dropdown"
-            class="kanmo-btn-primary" type="button">
+        <x-admin.filter data-dropdown-placement="bottom-start" id="department-filter-button" target="department-filter-dropdown">
             <span data-department-filter-label>
                 Filter Department
             </span>
-
-            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
+        </x-admin.filter>
 
         <div id="department-filter-dropdown"
-            class="z-20 hidden min-w-80 rounded-xl border
-                   border-kanmo-200 bg-white p-4 shadow-lg">
+            class="hidden dashboard-filter-menu">
             <div class="mb-3 flex items-center justify-between">
                 <div>
                     <h6 class="text-sm font-bold text-gray-900">
@@ -208,20 +183,14 @@
     </div>
 
     <div>
-        <button id="pic-filter-button" data-dropdown-toggle="pic-filter-dropdown" class="kanmo-btn-primary"
-            type="button">
+        <x-admin.filter data-dropdown-placement="bottom-start" id="pic-filter-button" target="pic-filter-dropdown">
             <span data-pic-filter-label>
                 Filter PIC
             </span>
-
-            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
+        </x-admin.filter>
 
         <div id="pic-filter-dropdown"
-            class="z-20 hidden min-w-72 rounded-xl border
-                   border-kanmo-200 bg-white p-4 shadow-lg">
+            class="hidden dashboard-filter-menu">
             <div class="mb-3 flex items-center justify-between">
                 <h6 class="text-sm font-bold text-gray-900">
                     PIC

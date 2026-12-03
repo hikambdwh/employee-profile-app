@@ -1,4 +1,4 @@
-<x-layout :title="$title">
+<x-admin.layout title="Set PIC" subtitle="Assign PIC to one or more employees in batches.">
     @php
         $hasHeadOfficeSource = collect($selectedSources)->contains(
             fn($source) => strtoupper(trim((string) $source)) === 'HEAD OFFICE',
@@ -9,7 +9,7 @@
         );
     @endphp
     <div id="set-pic-page" data-endpoint="{{ route('set-pic.index') }}">
-        <x-app-shell title="Set PIC Employee" subtitle="Assign PIC to one or more employees in batches.">
+
             {{-- Success alert --}}
             @if (session('success'))
                 <div class="mb-5 rounded-xl border border-emerald-200
@@ -45,19 +45,18 @@
             </form>
 
             {{-- Filters --}}
-            <section class="minimal-card mb-5 overflow-visible">
+            <section class="admin-panel mb-5 overflow-visible">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-sm font-bold text-slate-900">
                         Employee Filters
                     </h2>
 
                     <p class="mt-1 text-xs text-slate-500">
-                        Search employee base on ID or name,
-                        and then u can filter it by company.
+                        Search by employee ID or name, or narrow the list by organization.
                     </p>
                 </div>
 
-                <div class="p-5 flex gap-4">
+                <div class="admin-toolbar admin-filter-body">
                     {{-- Search --}}
                     <div class="max-w-xl">
                         <label for="pic-employee-search" class="mb-2 block text-xs font-bold text-slate-600">
@@ -77,8 +76,8 @@
                             </div>
 
                             <input type="search" id="pic-employee-search" value="{{ $search }}"
-                                placeholder="Search NIP or employee name" autocomplete="off"
-                                class="kanmo-input py-2.5 pl-10 pr-10">
+                                placeholder="Search by NIP or name" autocomplete="off"
+                                class="admin-input admin-search-with-icon pr-10">
 
                             <div id="employee-table-loading"
                                 class="pointer-events-none absolute inset-y-0
@@ -98,12 +97,11 @@
 
                     </div>
 
-                    <div class="filters flex gap-2 pt-5 sm:flex-row sm:items-center sm:gap-3">
+                    <div class="admin-toolbar">
                         {{-- COMPANY FILTER --}}
                         <div class="relative">
                             <button id="set-pic-company-filter-button"
-                                data-dropdown-toggle="set-pic-company-filter-dropdown" type="button"
-                                class="kanmo-btn-primary">
+                                data-dropdown-toggle="set-pic-company-filter-dropdown" aria-controls="set-pic-company-filter-dropdown" data-dropdown-placement="bottom-start" type="button" class="admin-button">
                                 <span id="set-pic-company-filter-label">
                                     @if (count($selectedCompanies) > 0)
                                         Company ({{ count($selectedCompanies) }})
@@ -119,9 +117,7 @@
                             </button>
 
                             <div id="set-pic-company-filter-dropdown"
-                                class="z-30 hidden min-w-72 max-w-sm rounded-xl
-                   border border-kanmo-200 bg-white
-                   p-4 shadow-lg">
+                                class="hidden admin-filter-dropdown">
                                 <div class="mb-3 flex items-center justify-between gap-5">
                                     <div>
                                         <h6 class="text-sm font-bold text-gray-900">
@@ -179,8 +175,7 @@
                         {{-- SOURCE FILTER --}}
                         <div class="relative">
                             <button id="set-pic-source-filter-button"
-                                data-dropdown-toggle="set-pic-source-filter-dropdown" type="button"
-                                class="kanmo-btn-primary">
+                                data-dropdown-toggle="set-pic-source-filter-dropdown" aria-controls="set-pic-source-filter-dropdown" data-dropdown-placement="bottom-start" type="button" class="admin-button">
                                 <span id="set-pic-source-filter-label">
                                     @if (count($selectedSources) > 0)
                                         Source ({{ count($selectedSources) }})
@@ -196,9 +191,7 @@
                             </button>
 
                             <div id="set-pic-source-filter-dropdown"
-                                class="z-30 hidden min-w-72 max-w-sm rounded-xl
-                   border border-kanmo-200 bg-white
-                   p-4 shadow-lg">
+                                class="hidden admin-filter-dropdown">
                                 <div class="mb-3 flex items-center justify-between gap-5">
                                     <div>
                                         <h6 class="text-sm font-bold text-gray-900">
@@ -257,8 +250,7 @@
                         <div id="set-pic-division-filter-wrapper"
                             class="relative {{ $hasHeadOfficeSource ? '' : 'hidden' }}">
                             <button id="set-pic-division-filter-button"
-                                data-dropdown-toggle="set-pic-division-filter-dropdown" type="button"
-                                class="kanmo-btn-primary">
+                                data-dropdown-toggle="set-pic-division-filter-dropdown" aria-controls="set-pic-division-filter-dropdown" data-dropdown-placement="bottom-start" type="button" class="admin-button">
                                 <span id="set-pic-division-filter-label">
                                     @if (count($selectedDivisions) > 0)
                                         Division ({{ count($selectedDivisions) }})
@@ -274,9 +266,7 @@
                             </button>
 
                             <div id="set-pic-division-filter-dropdown"
-                                class="z-30 hidden min-w-80 max-w-sm rounded-xl
-               border border-kanmo-200 bg-white
-               p-4 shadow-lg">
+                                class="hidden admin-filter-dropdown">
                                 <div class="mb-3 flex items-center
                    justify-between gap-5">
                                     <div>
@@ -335,8 +325,7 @@
                         <div id="set-pic-department-filter-wrapper"
                             class="relative {{ $hasStoreSource ? '' : 'hidden' }}">
                             <button id="set-pic-department-filter-button"
-                                data-dropdown-toggle="set-pic-department-filter-dropdown" type="button"
-                                class="kanmo-btn-primary">
+                                data-dropdown-toggle="set-pic-department-filter-dropdown" aria-controls="set-pic-department-filter-dropdown" data-dropdown-placement="bottom-start" type="button" class="admin-button">
                                 <span id="set-pic-department-filter-label">
                                     @if (count($selectedDepartments) > 0)
                                         Department ({{ count($selectedDepartments) }})
@@ -352,9 +341,7 @@
                             </button>
 
                             <div id="set-pic-department-filter-dropdown"
-                                class="z-30 hidden min-w-80 max-w-sm
-               rounded-xl border border-kanmo-200
-               bg-white p-4 shadow-lg">
+                                class="hidden admin-filter-dropdown">
                                 <div class="mb-3 flex items-center
                    justify-between gap-5">
                                     <div>
@@ -411,16 +398,17 @@
             </section>
 
             {{-- Employee table --}}
-            <section class="minimal-card overflow-hidden">
+            <section class="admin-panel overflow-hidden">
                 <div
                     class="flex flex-col gap-4 border-b border-slate-200
                            px-5 py-4 lg:flex-row lg:items-center
                            lg:justify-between">
                     <div>
                         <h2 class="text-sm font-bold text-slate-900">
-                            Employee Without PIC
+                            Employees without a PIC</h2>
+                        <div class="admin-toolbar mt-2">
                             <a href="{{ route('set-pic.download') }}" id="set-pic-download"
-                                class="rounded px-2 py-1 font-semibold text-orange transition duration-300 hover:bg-gray-200">
+                                class="admin-button">
                                 Download
                             </a>
 
@@ -429,24 +417,24 @@
                                 @csrf
 
                                 <label
-                                    class="cursor-pointer rounded bg-orange-400 px-2 py-1 font-semibold text-white transition duration-300 hover:bg-orange-600">
+                                    class="admin-button relative">
                                     Upload
-                                    <input type="file" name="file" accept=".xlsx,.xls" class="hidden"
+                                    <input type="file" name="file" accept=".xlsx,.xls" class="absolute inset-0 w-full cursor-pointer opacity-0"
                                         onchange=" if (this.files.length > 0) {this.form.submit();}">
                                 </label>
                             </form>
-                        </h2>
+                        </div>
                     </div>
 
                     {{-- Batch assignment controls --}}
                     <div class="flex w-full flex-col gap-2
-                               sm:flex-row lg:max-w-2xl">
+                               sm:flex-row lg:max-w-xl">
                         <label for="pic-nip" class="sr-only">
                             Select PIC
                         </label>
 
                         <select id="pic-nip" name="pic_nip" form="assign-pic-form" required
-                            class="kanmo-input py-2.5 sm:min-w-[250px]">
+                            class="admin-select">
                             <option value="">
                                 Select PIC
                             </option>
@@ -459,7 +447,7 @@
                         </select>
 
                         <button type="submit" id="assign-pic-button" form="assign-pic-form" disabled
-                            class="kanmo-btn-primary whitespace-nowrap
+                            class="admin-button admin-button--primary whitespace-nowrap
                                    disabled:cursor-not-allowed
                                    disabled:bg-slate-300">
                             Set PIC
@@ -474,7 +462,7 @@
                         </button>
 
                         <button type="button" id="clear-employee-selection"
-                            class="kanmo-btn-secondary whitespace-nowrap">
+                            class="admin-button whitespace-nowrap">
                             Clear Selection
                         </button>
                     </div>
@@ -488,6 +476,6 @@
                     ])
                 </div>
             </section>
-        </x-app-shell>
+
     </div>
-</x-layout>
+</x-admin.layout>

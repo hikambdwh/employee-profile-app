@@ -1,4 +1,4 @@
-<x-layout title="Edit HR Employee Profile">
+<x-admin.layout title="Edit Employee Profile" subtitle="Manage employment and personal employee information.">
 
     @push('styles')
         <link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet">
@@ -141,20 +141,9 @@
         $activeTab = old('_form_section', request('tab', 'employment'));
     @endphp
 
-
-    <x-app-shell title="Edit Employee Profile" subtitle="Manage employment and personal employee information.">
-
         <x-slot:actions>
             <a href="{{ route('hr-form.index', request()->only('pic', 'search')) }}"
-                class="inline-flex min-h-10
-                       items-center justify-center
-                       gap-2 rounded-xl border
-                       border-slate-300 bg-white
-                       px-4 text-xs font-bold
-                       text-slate-700 transition
-                       hover:border-orange-200
-                       hover:bg-orange-50
-                       hover:text-orange-700">
+                class="admin-button">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
@@ -656,9 +645,6 @@
 
             </form>
         </div>
-
-    </x-app-shell>
-
 
     @push('scripts')
         <script src="https://unpkg.com/filepond@^4/dist/filepond.js"></script>
@@ -1577,4 +1563,4 @@
         </script>
     @endpush
 
-</x-layout>
+</x-admin.layout>

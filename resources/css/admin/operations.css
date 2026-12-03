@@ -1,0 +1,48 @@
+.admin-workspace .admin-filter-body { align-items: flex-end; padding: var(--admin-space-4); }
+.admin-workspace .admin-filter-dropdown {
+    width: min(288px, calc(100vw - 32px));
+    z-index: 30;
+    padding: var(--admin-space-4);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-panel);
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+.admin-workspace .admin-search-with-icon { padding-left: 40px; }
+.admin-workspace .admin-list-table :where(th, td) { padding: 8px 12px; }
+.admin-workspace .admin-list-table :where(tfoot, tr:focus-visible) { background: var(--admin-surface-muted); }
+.admin-workspace .admin-list-table tr:focus-visible { outline: 2px solid var(--admin-focus); outline-offset: -2px; }
+.admin-workspace .admin-table--employees { min-width: 880px; }
+.admin-workspace .admin-report-link,
+.admin-workspace .admin-reset-filter { color: var(--admin-action); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.admin-workspace .admin-report-link { display: inline-block; padding: 4px 8px; }
+.admin-workspace .admin-report-search { width: min(100%, 480px); }
+.admin-workspace .admin-report-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    margin-bottom: var(--admin-space-4);
+    background: var(--admin-border);
+}
+.admin-workspace .admin-report-metrics > div { padding: var(--admin-space-4); background: var(--admin-surface); }
+.admin-workspace .admin-report-metrics dt { color: var(--admin-text-secondary); font-size: var(--admin-text-sm); }
+.admin-workspace .admin-report-metrics dd { font-size: var(--admin-text-metric); font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-workspace .admin-import-file {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid var(--admin-control-border);
+    border-radius: var(--admin-radius-control);
+    cursor: pointer;
+}
+.admin-workspace .admin-import-file::file-selector-button {
+    min-height: var(--admin-control-height);
+    padding: 8px 16px;
+    margin-inline-end: 12px;
+    background: var(--admin-surface-muted);
+    border: 0;
+    border-inline-end: 1px solid var(--admin-border);
+}
+.admin-workspace .admin-import-rules { padding: var(--admin-space-4); background: var(--admin-surface-muted); border-radius: var(--admin-radius-control); }
+.admin-workspace label.admin-button:focus-within { outline: 2px solid var(--admin-focus); outline-offset: 2px; }

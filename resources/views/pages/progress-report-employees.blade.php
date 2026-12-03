@@ -1,5 +1,5 @@
-<x-layout :title="$title">
-    <x-app-shell :title="'Progress Report — ' . $groupName" :subtitle="'Employee profile completion for ' . $groupName . '.'">
+<x-admin.layout :title="'Progress Report — ' . $groupName" :subtitle="'Employee profile completion for ' . $groupName . '.'">
+
         {{-- Breadcrumb / Navigation --}}
         <div
             class="mb-5 flex flex-col gap-3
@@ -33,107 +33,31 @@
             <a href="{{ route('progress-report.source', [
                 'source' => $source,
             ]) }}"
-                class="kanmo-btn-secondary">
+                class="admin-button">
                 ← Back
             </a>
         </div>
 
         {{-- Summary --}}
-        <section class="minimal-card mb-5 overflow-hidden">
-            <div
-                class="grid divide-y divide-stone-100
-                       sm:grid-cols-3 sm:divide-x
-                       sm:divide-y-0">
-                <div class="px-5 py-5">
-                    <p
-                        class="text-[10px] font-bold
-                               uppercase tracking-wider
-                               text-slate-400">
-                        Headcount
-                    </p>
-
-                    <p class="mt-2 text-2xl
-                               font-extrabold text-slate-900">
-                        {{ number_format($headcount, 0, ',', '.') }}
-                    </p>
-
-                    <p class="mt-1 text-xs text-slate-500">
-                        Total employee
-                    </p>
+        <dl class="admin-panel admin-report-metrics">
+            @foreach (['Headcount' => $headcount, 'Completed' => $completedEmployees, 'Not completed' => $notCompletedEmployees] as $label => $value)
+                <div>
+                    <dt>{{ $label }}</dt>
+                    <dd>{{ number_format($value, 0, ',', '.') }}</dd>
                 </div>
-
-                <div class="px-5 py-5">
-                    <p
-                        class="text-[10px] font-bold
-                               uppercase tracking-wider
-                               text-slate-400">
-                        Completed
-                    </p>
-
-                    <p
-                        class="mt-2 text-2xl
-                               font-extrabold
-                               text-emerald-600">
-                        {{ number_format($completedEmployees, 0, ',', '.') }}
-                    </p>
-
-                    <p class="mt-1 text-xs text-slate-500">
-                        Employee profile complete
-                    </p>
-                </div>
-
-                <div class="px-5 py-5">
-                    <p
-                        class="text-[10px] font-bold
-                               uppercase tracking-wider
-                               text-slate-400">
-                        Not Completed
-                    </p>
-
-                    <p
-                        class="mt-2 text-2xl
-                               font-extrabold
-                               text-rose-600">
-                        {{ number_format($notCompletedEmployees, 0, ',', '.') }}
-                    </p>
-
-                    <p class="mt-1 text-xs text-slate-500">
-                        Employee still needs completion
-                    </p>
-                </div>
-            </div>
-        </section>
+            @endforeach
+        </dl>
 
         @php
-            $statusMeta = match ($status ?? 'all') {
-                'completed' => [
-                    'label' => 'Completed',
-
-                    'description' => 'Showing employees with complete HR and employee profiles.',
-
-                    'class' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-                ],
-
-                'not_completed' => [
-                    'label' => 'Not Completed',
-
-                    'description' => 'Showing employees that still have incomplete required fields.',
-
-                    'class' => 'bg-rose-50 text-rose-700 ring-rose-200',
-                ],
-
-                default => [
-                    'label' => 'All Employees',
-
-                    'description' => 'Showing all employees in this group.',
-
-                    'class' => 'bg-slate-100 text-slate-700 ring-slate-200',
-                ],
+            $statusLabel = match ($status ?? 'all') {
+                'completed' => 'Completed employees',
+                'not_completed' => 'Incomplete employees',
+                default => 'All employees',
             };
         @endphp
 
         {{-- Employee Table --}}
-        <section class="minimal-card overflow-hidden">
+        <section class="admin-panel overflow-hidden">
             {{-- Header --}}
             <div
                 class="flex flex-col gap-4
@@ -141,40 +65,18 @@
                        px-5 py-4
                        lg:flex-row lg:items-center
                        lg:justify-between">
-                <div>
-                    <p
-                        class="text-[10px] font-bold
-                               uppercase tracking-wider
-                               text-kanmo-500">
-                        {{ $source }}
-                    </p>
-
-                    <h2 class="mt-1 text-sm
-                               font-bold text-slate-900">
-                        {{ $groupName }}
-
-                    </h2>
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <span
-                            class="inline-flex rounded-full
-                            px-2.5 py-1 text-[11px]
-                            font-bold ring-1 ring-inset
-                            {{ $statusMeta['class'] }}">
-                            {{ $statusMeta['label'] }}
-                        </span>
-                    </div>
-                </div>
+                <h2 class="admin-panel__title">{{ $statusLabel }}</h2>
 
                 {{-- Search --}}
-                <form action="{{ url()->current() }}" method="GET" class="flex w-full gap-2 lg:max-w-lg">
+                <form action="{{ url()->current() }}" method="GET" class="admin-toolbar admin-report-search">
                     {{-- Pertahankan status ketika melakukan search --}}
                     <input type="hidden" name="status" value="{{ $status ?? 'all' }}">
 
                     <label for="employee-search" class="sr-only">
-                        Search employeeee
+                        Search employees
                     </label>
 
-                    <div class="relative flex-1">
+                    <div class="relative min-w-0 flex-1">
                         <div
                             class="pointer-events-none absolute inset-y-0
                    left-0 flex items-center pl-3.5">
@@ -188,16 +90,16 @@
 
                         <input type="search" id="employee-search" name="search" value="{{ $search }}"
                             placeholder="Search NIP or employee name" autocomplete="off"
-                            class="kanmo-input py-2.5 pl-10">
+                            class="admin-input admin-search-with-icon">
                     </div>
 
-                    <button type="submit" class="kanmo-btn-primary">
+                    <button type="submit" class="admin-button admin-button--primary">
                         Search
                     </button>
 
                     @if ($search !== '')
                         <a href="{{ url()->current() }}?status={{ urlencode($status ?? 'all') }}"
-                            class="kanmo-btn-secondary">
+                            class="admin-button">
                             Reset
                         </a>
                     @endif
@@ -227,59 +129,36 @@
                 </div>
             @endif
 
-
-
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[1000px]
-                           table-auto text-left">
+            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Scrollable results">
+                <table class="admin-table admin-list-table admin-table--employees">
                     <thead class="border-b border-stone-200
                                bg-stone-50/90">
                         <tr>
-                            <th
-                                class="w-16 px-4 py-3
-                                       text-center text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col" class="text-center">
                                 No.
                             </th>
 
-                            <th
-                                class="min-w-[280px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Employee
                             </th>
 
-                            <th
-                                class="min-w-[220px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 PIC
                             </th>
 
-                            <th
-                                class="min-w-[180px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Company
                             </th>
 
-                            <th
-                                class="min-w-[150px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Status
                             </th>
 
-                            <th
-                                class="min-w-[280px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Overall Completion
                             </th>
 
-                            <th
-                                class="w-28 px-4 py-3 text-center
-                                text-xs font-bold text-slate-500">
+                            <th scope="col" class="text-center">
                                 Action
                             </th>
                         </tr>
@@ -291,48 +170,22 @@
                             @php
                                 $employeeName = $employee->display_name ?: 'Tanpa Nama';
 
-                                $initial = strtoupper(substr(trim($employeeName), 0, 1));
-
                                 $completion = min(max((float) $employee->overall_profile_completion, 0), 100);
 
                                 $isComplete = $completion >= 100;
                             @endphp
 
                             <tr class="transition-colors
-                                       hover:bg-kanmo-50/40">
+                                       hover:bg-slate-50">
                                 <td class="px-4 py-3
                                            text-center">
-                                    <span
-                                        class="inline-flex h-8
-                                               min-w-8 items-center
-                                               justify-center
-                                               rounded-lg
-                                               bg-stone-100
-                                               px-2 text-xs
-                                               font-bold
-                                               text-slate-600">
-                                        {{ $employees->firstItem() + $loop->index }}
-                                    </span>
+                                    {{ $employees->firstItem() + $loop->index }}
                                 </td>
 
                                 {{-- Employee --}}
                                 <td class="px-4 py-3">
                                     <div class="flex
                                                items-center gap-3">
-                                        <div
-                                            class="flex h-10 w-10
-                                                   shrink-0
-                                                   items-center
-                                                   justify-center
-                                                   rounded-xl
-                                                   bg-kanmo-50
-                                                   text-sm
-                                                   font-extrabold
-                                                   text-kanmo-600
-                                                   ring-1 ring-inset
-                                                   ring-kanmo-100">
-                                            {{ $initial }}
-                                        </div>
 
                                         <div class="min-w-0">
                                             <p
@@ -353,16 +206,7 @@
                                                     NIP
                                                 </span>
 
-                                                <span
-                                                    class="rounded-md
-                                                           bg-stone-100
-                                                           px-2 py-0.5
-                                                           font-mono
-                                                           text-xs
-                                                           font-semibold
-                                                           text-slate-600">
-                                                    {{ $employee->employee_id }}
-                                                </span>
+                                                <span class="admin-table__secondary">{{ $employee->employee_id }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -419,14 +263,14 @@
 
                                 {{-- Overall Completion --}}
                                 <td class="px-4 py-3">
-                                    <div class="min-w-[250px]">
+                                    <div class="min-w-[152px]">
                                         <div
                                             class="mb-2 flex
                                                    items-center
                                                    justify-between">
                                             <span
                                                 class="text-sm
-                                                       font-extrabold
+                                                       font-semibold
                                                        {{ $isComplete ? 'text-emerald-600' : 'text-orange-600' }}">
                                                 {{ number_format($completion, 2, ',', '.') }}%
                                             </span>
@@ -459,11 +303,7 @@
                                 <td class="px-4 py-1">
                                     <div class="w-fit mx-auto">
                                         <button type="button"
-                                            class="inline-flex min-h-9 cursor-pointer items-center justify-center
-                                        gap-2 rounded bg-orange-500 px-3.5
-                                        text-xs font-bold text-white transition
-                                        hover:bg-orange-600 focus:outline-none
-                                        focus:ring-4 focus:ring-orange-200"
+                                            class="admin-button"
                                             data-employee-details-button
                                             data-details-url="{{ route('dashboard.employee-details', [
                                             'employeeId' => $employee->employee_id,]) }}"
@@ -524,7 +364,7 @@
                             </p>
 
                             <h2 id="employee-details-modal-title"
-                                class="mt-1 text-sm font-extrabold
+                                class="mt-1 text-sm font-semibold
                                text-slate-900">
                                 Employee Details
                             </h2>
@@ -991,5 +831,5 @@
                 );
             });
         </script>
-    </x-app-shell>
-</x-layout>
+
+</x-admin.layout>
