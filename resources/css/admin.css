@@ -2,3 +2,5 @@
 @import './admin/tokens.css';
 @import './admin/shell.css';
 @import './admin/components.css';
+@import './admin/dashboard.css';
+@import './admin/operations.css';

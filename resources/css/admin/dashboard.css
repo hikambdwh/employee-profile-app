@@ -1,0 +1,48 @@
+.admin-workspace .dashboard-filter-menu {
+    z-index: 30;
+    width: min(288px, calc(100vw - 32px));
+    padding: 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-panel);
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+.admin-workspace .dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: hidden;
+    gap: 1px;
+    background: var(--admin-border);
+}
+.admin-workspace .dashboard-metrics > div {
+    padding: 16px 20px;
+    background: var(--admin-surface);
+}
+.admin-workspace .dashboard-metrics dt,
+.admin-workspace .dashboard-metrics .dashboard-field-count {
+    color: var(--admin-text-secondary);
+    font-size: var(--admin-text-sm);
+    font-weight: 400;
+}
+.admin-workspace .dashboard-metrics dd {
+    font-size: var(--admin-text-metric);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.admin-workspace .dashboard-table { min-width: 980px; }
+.admin-workspace .dashboard-table :where(th, td) { padding: 8px 12px; }
+.admin-workspace .dashboard-table strong { font-weight: 600; }
+.admin-workspace .dashboard-completion { min-width: 138px; }
+.admin-workspace .dashboard-completion__values { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.admin-workspace .dashboard-track { height: 4px; margin: 4px 0; background: var(--admin-border); border-radius: 2px; overflow: hidden; }
+.admin-workspace .dashboard-track__fill { display: block; height: 100%; background: var(--admin-text-secondary); }
+.admin-workspace .dashboard-track__fill.is-complete { background: var(--admin-success); }
+.admin-workspace .dashboard-search-summary { padding: 8px 16px; overflow-wrap: anywhere; }
+@media (max-width: 980px) {
+    .admin-workspace .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+    .admin-workspace .dashboard-metrics > div { padding: 12px; }
+    .admin-workspace .dashboard-search { width: 100%; }
+    .admin-workspace .dashboard-search > div { flex: 1 1 180px; }
+}

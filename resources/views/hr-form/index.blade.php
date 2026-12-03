@@ -1,16 +1,5 @@
-<x-layout title="Fill Employee Profile">
-    <x-app-shell title="Fill Employee Profile"
+<x-admin.layout title="Fill Employee Profile"
         subtitle="Complete HR fields for active employees who already have an assigned PIC.">
-        <x-slot:actions>
-            <span
-                class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 text-xs font-bold text-orange-700">
-                <span class="h-2 w-2 rounded-full bg-orange-500"></span>
-                <span data-employee-total>
-                    {{ number_format($employees->total(), 0, ',', '.') }}
-                </span>
-                employees require completion
-            </span>
-        </x-slot:actions>
 
         @if (session('success'))
             <div class="mb-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-800"
@@ -26,22 +15,21 @@
             </div>
         @endif
 
-        <section class="mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="mb-5 overflow-hidden admin-panel">
             <div
                 class="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900">Employee Filter</h2>
-                    <p class="mt-1 text-xs leading-5 text-slate-500">Display employees based on the assigned PIC.</p>
                 </div>
 
                 <a href="{{ route('hr-form.index') }}" data-reset-employee-filter
-                    class="{{ $selectedPic === '' && $search === '' ? 'hidden' : '' }} inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700">
+                    class="{{ $selectedPic === '' && $search === '' ? 'hidden' : '' }} admin-reset-filter">
                     Reset Filter
                 </a>
             </div>
 
             <form method="GET" action="{{ route('hr-form.index') }}"
-                class="grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_260px_auto] md:items-end" data-live-employee-filter>
+                class="grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_260px] md:items-end" data-live-employee-filter>
                 <div class="w-full">
                     <label for="employee-search" class="mb-2 block text-sm font-bold text-slate-700">
                         Search Employee
@@ -59,7 +47,7 @@
 
                         <input id="employee-search" name="search" type="search" value="{{ $search }}"
                             placeholder="Search by name or Employee ID" autocomplete="off" data-employee-search
-                            class="block w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm font-semibold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                            class="admin-input admin-search-with-icon">
                     </div>
                 </div>
 
@@ -69,7 +57,7 @@
                     </label>
 
                     <select id="pic" name="pic" data-pic-filter
-                        class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 outline-none transition hover:border-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100">
+                        class="admin-select">
                         <option value="">All PICs</option>
 
                         @foreach ($pics as $pic)
@@ -86,35 +74,28 @@
         </section>
 
         <div data-employee-results>
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <section class="overflow-hidden admin-panel">
                 <div
                     class="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="text-sm font-bold text-slate-900">Employees Requiring Completion</h2>
-                        <p class="mt-1 text-xs text-slate-500">Only active employees with an assigned PIC and incomplete
-                            HR
-                            fields are shown.</p>
+                        <p class="sr-only">Active employees with incomplete HR fields</p>
                     </div>
-                    <span
-                        class="text-xs font-semibold text-slate-500">{{ number_format($employees->total(), 0, ',', '.') }}
+                    <span class="admin-table__secondary"><span data-employee-total>{{ number_format($employees->total(), 0, ',', '.') }}</span>
                         records</span>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full min-w-[760px] text-left">
+                <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Scrollable results">
+                    <table class="admin-table admin-list-table">
                         <thead class="border-b border-slate-200 bg-slate-50/90">
                             <tr>
-                                <th
-                                    class="w-16 px-5 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th scope="col" class="text-center">
                                     No.</th>
-                                <th
-                                    class="min-w-[300px] px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th scope="col">
                                     Employee</th>
-                                <th
-                                    class="min-w-[220px] px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th scope="col">
                                     PIC</th>
-                                <th
-                                    class="w-32 px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th scope="col">
                                     Action</th>
                             </tr>
                         </thead>
@@ -123,25 +104,19 @@
                             @forelse ($employees as $employee)
                                 @php
                                     $employeeName = $employee->display_name ?: 'Name not available';
-                                    $employeeInitial = strtoupper(substr(trim($employeeName), 0, 1));
+
                                     $picName = $employee->pic_name ?: 'PIC not available';
-                                    $picInitial = strtoupper(substr(trim($picName), 0, 1));
+
                                 @endphp
 
-                                <tr class="transition-colors hover:bg-orange-50/35">
+                                <tr class="transition-colors hover:bg-slate-50">
                                     <td class="px-5 py-3 text-center">
-                                        <span
-                                            class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-bold text-slate-600">
-                                            {{ $employees->firstItem() + $loop->index }}
-                                        </span>
+                                        {{ $employees->firstItem() + $loop->index }}
                                     </td>
 
                                     <td class="px-5 py-3">
                                         <div class="flex items-center gap-3">
-                                            <div
-                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-sm font-extrabold text-orange-600 ring-1 ring-inset ring-orange-100">
-                                                {{ $employeeInitial }}
-                                            </div>
+
                                             <div class="min-w-0">
                                                 <p class="truncate text-sm font-bold text-slate-900"
                                                     title="{{ $employeeName }}">{{ $employeeName }}</p>
@@ -153,12 +128,10 @@
 
                                     <td class="px-5 py-3">
                                         <div class="flex items-center gap-3">
-                                            <div
-                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">
-                                                {{ $picInitial }}</div>
+
                                             <div>
                                                 <p class="text-sm font-semibold text-slate-700">{{ $picName }}</p>
-                                                <p class="mt-0.5 text-[11px] text-slate-400">Person in Charge</p>
+
                                             </div>
                                         </div>
                                     </td>
@@ -169,7 +142,7 @@
                                             'pic' => $selectedPic,
                                             'search' => $search,
                                         ]) }}"
-                                            class="inline-flex min-h-9 items-center justify-center gap-2 rounded bg-orange-500 px-3.5 text-xs font-bold text-white transition hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
+                                            class="admin-button">
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"
                                                 stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -207,5 +180,5 @@
                 @endif
             </section>
         </div>
-    </x-app-shell>
-</x-layout>
+
+</x-admin.layout>

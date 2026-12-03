@@ -1,5 +1,5 @@
-<x-layout :title="$title">
-    <x-app-shell :title="'Not Completed Employees — ' . $source" :subtitle="'Employees requiring profile completion for ' . $source . '.'" full-width>
+<x-admin.layout :title="'Not Completed Employees — ' . $source" :subtitle="'Employees requiring profile completion for ' . $source . '.'" full-width>
+
         {{-- Navigation --}}
         <div class="flex flex-col gap-3 mb-5 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -26,25 +26,18 @@
             <a href="{{ route('progress-report.source', [
                 'source' => $source,
             ]) }}"
-                class="kanmo-btn-secondary">
+                class="admin-button">
                 ← Back
             </a>
         </div>
 
-
         {{-- Header / Search --}}
-        <section class="mb-5 overflow-hidden minimal-card">
+        <section class="mb-5 overflow-hidden admin-panel">
             <div class="flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <p
-                        class="text-[10px] font-bold
-                               uppercase tracking-wider
-                               text-rose-500">
-                        Requires Attention
-                    </p>
 
                     <div class="flex items-baseline gap-3 mt-1">
-                        <h2 class="text-lg font-extrabold text-slate-900">
+                        <h2 class="text-lg font-semibold text-slate-900">
                             Not Completed Employees
                         </h2>
 
@@ -67,8 +60,8 @@
                     </p>
                 </div>
 
-                <form action="{{ url()->current() }}" method="GET" class="flex w-full gap-2 lg:max-w-lg">
-                    <div class="relative flex-1">
+                <form action="{{ url()->current() }}" method="GET" class="admin-toolbar admin-report-search">
+                    <div class="relative min-w-0 flex-1">
                         <svg class="pointer-events-none
                                    absolute left-3.5
                                    top-1/2 h-4 w-4
@@ -81,15 +74,15 @@
                         </svg>
 
                         <input type="search" name="search" value="{{ $search }}"
-                            placeholder="Search NIP, name or email..." class="kanmo-input py-2.5 pl-10">
+                            aria-label="Search by NIP, name or email" placeholder="Search NIP, name or email" class="admin-input admin-search-with-icon">
                     </div>
 
-                    <button type="submit" class="kanmo-btn-primary">
+                    <button type="submit" class="admin-button admin-button--primary">
                         Search
                     </button>
 
                     @if ($search !== '')
-                        <a href="{{ url()->current() }}" class="kanmo-btn-secondary">
+                        <a href="{{ url()->current() }}" class="admin-button">
                             Reset
                         </a>
                     @endif
@@ -97,54 +90,37 @@
             </div>
         </section>
 
-
         {{-- Table --}}
-        <section class="overflow-hidden minimal-card">
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[1450px]
-                           table-auto text-left">
+        <section class="overflow-hidden admin-panel">
+            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Scrollable results">
+                <table class="admin-table admin-list-table admin-table--employees">
                     <thead class="border-b border-stone-200 bg-stone-50/90">
                         <tr>
-                            <th class="w-16 px-4 py-3 text-xs font-bold text-center text-slate-500">
+                            <th scope="col" class="text-center">
                                 No.
                             </th>
 
-                            <th class="w-32 px-4 py-3 text-xs font-bold text-center text-slate-500">
+                            <th scope="col" class="text-center">
                                 Reminder
                             </th>
 
-                            <th
-                                class="min-w-[220px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Name
                             </th>
 
-                            <th
-                                class="min-w-[210px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Division
                             </th>
 
-                            <th
-                                class="min-w-[210px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Department
                             </th>
 
-                            <th
-                                class="min-w-[180px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Email
                             </th>
 
-                            <th
-                                class="min-w-[580px]
-                                       px-4 py-3 text-xs
-                                       font-bold text-slate-500">
+                            <th scope="col">
                                 Data
                             </th>
                         </tr>
@@ -164,7 +140,7 @@
                                 $canRemind = filled($employee->primary_email) && count($missingLabels) > 0;
                             @endphp
 
-                            <tr class="transition-colors hover:bg-kanmo-50/35" data-employee-row>
+                            <tr class="transition-colors hover:bg-slate-50" data-employee-row>
                                 {{-- No --}}
                                 <td class="px-4 py-4 text-center">
                                     <span
@@ -271,7 +247,6 @@
                 </table>
             </div>
         </section>
-
 
         {{-- Teams Reminder --}}
 
@@ -463,5 +438,5 @@
                 }
             );
         </script>
-    </x-app-shell>
-</x-layout>
+
+</x-admin.layout>

@@ -49,7 +49,6 @@
                         </span>
                     @endif
 
-
                     {{-- COMPANY --}}
                     @foreach ($activeCompanies as $company)
                         @if (trim((string) $company) !== '')
@@ -67,7 +66,6 @@
                             </span>
                         @endif
                     @endforeach
-
 
                     {{-- SOURCE --}}
                     @foreach ($activeSources as $source)
@@ -90,7 +88,6 @@
                 </div>
             </div>
 
-
             {{-- RESULT COUNT --}}
             <div class="shrink-0">
                 <p class="text-xs font-semibold
@@ -103,46 +100,38 @@
     </div>
 @endif
 
-<div class="overflow-x-auto">
-    <table class="w-full min-w-[890px] table-auto text-left">
+<div class="admin-table-scroll" tabindex="0" role="region" aria-label="Scrollable results">
+    <table class="admin-table admin-list-table admin-table--employees">
         <thead class="border-b text-center border-stone-200 bg-stone-50/90">
             <tr>
-                <th class="w-16 px-4 py-2.5 text-center
-                           text-xs font-bold text-slate-500">
+                <th scope="col" class="text-center">
                     No.
                 </th>
 
-                <th class="w-14 px-4 py-2.5 text-center
-                           text-xs font-bold text-slate-500">
+                <th scope="col" class="text-center">
                     <input type="checkbox" id="select-all-employees"
                         class="h-5 w-5 borer-2 cursor-pointer rounded border-stone-300
                                text-kanmo-600 focus:ring-kanmo-500"
                         aria-label="Select all employee on this page">
                 </th>
 
-                <th class="min-w-[300px] px-4 py-2.5
-                           text-xs font-bold text-slate-500">
+                <th scope="col">
                     Employee
                 </th>
-                <th class="min-w-[240px] px-4 py-2.5
-                           text-xs font-bold text-slate-500">
+                <th scope="col">
                     Company
                 </th>
 
-                <th class="min-w-[220px] px-4 py-2.5
-                           text-xs font-bold text-slate-500">
+                <th scope="col">
                     Source
                 </th>
-                <th class="min-w-[240px] px-4 py-2.5
-           text-xs font-bold text-slate-500">
+                <th scope="col">
                     Division
                 </th>
 
-                <th class="min-w-[240px] px-4 py-2.5
-           text-xs font-bold text-slate-500">
+                <th scope="col">
                     Department
                 </th>
-
 
             </tr>
         </thead>
@@ -152,19 +141,12 @@
                 @php
                     $employeeName = $employee->display_name ?: 'Tanpa Nama';
 
-                    $employeeInitial = strtoupper(substr(trim($employeeName), 0, 1));
                 @endphp
 
                 <tr class="group transition-colors
-                           hover:bg-kanmo-50/35" data-employee-row>
+                           hover:bg-slate-50" data-employee-row>
                     <td class="px-4 py-2 text-center">
-                        <span
-                            class="inline-flex h-8 min-w-8
-                                   items-center justify-center
-                                   rounded-lg bg-stone-100 px-2
-                                   text-xs font-bold text-slate-600">
-                            {{ $employees->firstItem() + $loop->index }}
-                        </span>
+                        {{ $employees->firstItem() + $loop->index }}
                     </td>
 
                     <td class="px-4 py-2 text-center">
@@ -178,15 +160,6 @@
 
                     <td class="px-4 py-2">
                         <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-10 w-10 shrink-0
-                                       items-center justify-center
-                                       rounded-xl bg-kanmo-50
-                                       text-sm font-extrabold
-                                       text-kanmo-600 ring-1
-                                       ring-inset ring-kanmo-100">
-                                {{ $employeeInitial }}
-                            </div>
 
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold
@@ -200,13 +173,7 @@
                                         NIP
                                     </span>
 
-                                    <span
-                                        class="rounded-md bg-stone-100
-                                               px-2 py-0.5 font-mono
-                                               text-xs font-semibold
-                                               text-slate-600">
-                                        {{ $employee->employee_id }}
-                                    </span>
+                                    <span class="admin-table__secondary">{{ $employee->employee_id }}</span>
                                 </div>
                             </div>
                         </div>
