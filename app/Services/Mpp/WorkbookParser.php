@@ -145,7 +145,24 @@ class WorkbookParser
     {
         $ho = $type === 'HO';
         $name = $this->text($v[5], 200, 'employee name');
-        $nip = $this->text($v[6], 20, 'NIP');
+        $remarks = $ho ? $this->text($v[13], 12000, 'remarks') : null;
+        $rawNip = trim((string) ($v[6] ?? ''));
+        $nipIsNote = !$ho && mb_strlen($rawNip) > 20
+            && preg_match('/\\p{L}/u', $rawNip) === 1;
+
+        if ($nipIsNote) {
+            // Keep planning notes from the Store NIP column without inventing an employee ID.
+            $remarks = trim(($remarks ? $remarks."\n" : '').'Original NIP cell: '.$this->text($rawNip, 12000, 'NIP note'));
+            $nip = null;
+            $warnings[] = 'NIP contains a long text value; original value preserved in remarks, NIP left empty for review.';
+        } else {
+            $nip = $this->text($v[6], 20, 'NIP');
+        }
+        $jobTitle = $ho ? null : $this->text($v[9], 150, 'budgeted title');
+
+        if (!$ho && $jobTitle === null) {
+            $warnings[] = 'Budgeted title is missing; position retained with an empty title for review.';
+        }
         $vacant = ($ho && mb_strtoupper((string) $v[2]) === 'VACANT')
             || preg_match('/^VACANT\\b/i', (string) $name) === 1;
 
@@ -159,11 +176,10 @@ class WorkbookParser
         if (!$vacant && !$name) {
             throw new DomainException('Missing employee name.');
         }
-        if (!$vacant && !$nip) {
+        if (!$vacant && !$nip && !$nipIsNote) {
             $warnings[] = 'Non-vacant position has no NIP; retained for review.';
         }
 
-        $remarks = $ho ? $this->text($v[13], 12000, 'remarks') : null;
         if ($vacant && $name && mb_strtoupper($name) !== 'VACANT') {
             $remarks = trim(($remarks ? $remarks."\n" : '').'Original job holder: '.$name);
         }
@@ -201,7 +217,7 @@ class WorkbookParser
             'store_status' => !$ho ? $this->text($v[3], 50, 'store status') : null,
             'mall' => !$ho ? $this->text($v[4], 200, 'mall') : null,
             'employee_status' => !$ho ? $this->text($v[8], 50, 'employee status') : null,
-            'job_title' => !$ho ? $this->text($v[9], 150, 'budgeted title', true) : null,
+            'job_title' => $jobTitle,
         ];
         foreach (Position::MONTHS as $i => $month) {
             $cell = mb_strtoupper(trim((string) ($v[($ho ? 14 : 10) + $i] ?? '')));
