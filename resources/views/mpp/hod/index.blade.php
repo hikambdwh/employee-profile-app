@@ -8,7 +8,7 @@
             <h2 class="text-lg font-semibold">{{ $batch->name }}</h2>
             <p class="mt-2 text-sm text-slate-600">Assigned divisions: {{ $batch->assignments->pluck('division')->join(', ') }}</p>
             <p class="mt-2 text-sm text-slate-600">Positions: {{ $batch->visible_position_count }}</p>
-            <p class="mt-3 text-xs text-slate-500">Position editing is not yet available.</p>
+            <a class="kanmo-btn-secondary mt-4" href="{{ route('mpp.hod.batches.show', $batch) }}">View my division positions</a>
         </section>
     @empty
         <section class="kanmo-card p-8 text-center text-slate-600">No published MPP batches are assigned to you yet.</section>

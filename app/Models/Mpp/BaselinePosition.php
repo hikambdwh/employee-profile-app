@@ -68,6 +68,12 @@ class BaselinePosition extends Model
 
     public const UPDATED_AT = null;
 
+    protected static function booted(): void
+    {
+        static::updating(fn () => throw new \LogicException('MPP baseline snapshots are immutable.'));
+        static::deleting(fn () => throw new \LogicException('MPP baseline snapshots are immutable.'));
+    }
+
     public function batch(): BelongsTo
     {
         return $this->belongsTo(Batch::class, 'batch_id');

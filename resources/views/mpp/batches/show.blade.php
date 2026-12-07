@@ -45,6 +45,18 @@
             <p class="mt-2 text-sm text-slate-500">No uploads yet.</p>
         @endforelse
     </div>
-    <p class="text-xs text-slate-500">Division assignment and publishing will be implemented next. Imported positions remain private to HROD.</p>
+    <p class="text-xs text-slate-500">Imported positions remain private to HROD until publication.</p>
+</section>
+<section class="kanmo-card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">HOD assignment &amp; publication</h2>
+    @if($batch->published_at)
+        <p class="text-sm text-emerald-700">Published {{ $batch->published_at->format('d M Y H:i') }}. Baseline snapshot is locked.</p>
+        <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-secondary">View HOD assignments</a>
+    @elseif($batch->positions_count && in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true))
+        <p class="text-sm text-slate-600">Assign every imported division to a HOD before publishing the batch.</p>
+        <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-primary">Set HOD Division</a>
+    @else
+        <p class="text-sm text-slate-500">Confirm an Excel import before assigning HODs.</p>
+    @endif
 </section>
 @endsection

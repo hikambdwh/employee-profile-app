@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Mpp\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Mpp\BatchController;
+use App\Http\Controllers\Mpp\PreparationController;
 use App\Http\Controllers\Mpp\DashboardController;
 use App\Http\Controllers\Mpp\HodDashboardController;
 use App\Http\Controllers\Mpp\ImportController;
@@ -28,10 +29,15 @@ Route::prefix('mpp')->name('mpp.')
             Route::get('/batches/{batch}/imports/{import}', [ImportController::class, 'show'])->name('imports.show');
             Route::post('/batches/{batch}/imports/{import}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
             Route::get('/batches/{batch}/positions', [ImportController::class, 'positions'])->name('positions.index');
+            Route::get('/batches/{batch}/assignments', [PreparationController::class, 'index'])->name('assignments.index');
+            Route::put('/batches/{batch}/assignments', [PreparationController::class, 'save'])->name('assignments.save');
+            Route::post('/batches/{batch}/publish', [PreparationController::class, 'publish'])->name('batches.publish');
             Route::get('/batches/{batch}', [BatchController::class, 'show'])
                 ->whereNumber('batch')->name('batches.show');
         });
 
         Route::get('/hod', [HodDashboardController::class, 'index'])
             ->middleware('can:access-mpp-hod')->name('hod.index');
+        Route::get('/hod/batches/{batch}', [HodDashboardController::class, 'show'])
+            ->middleware('can:access-mpp-hod')->name('hod.batches.show');
     });

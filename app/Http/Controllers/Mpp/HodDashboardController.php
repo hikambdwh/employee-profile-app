@@ -25,4 +25,22 @@ class HodDashboardController extends Controller
 
         return view('mpp.hod.index', compact('batches'));
     }
+
+    public function show(Request $request, Batch $batch)
+    {
+        $userId = $request->user()->id;
+        abort_unless($batch->status === Batch::HOD_UPDATE && $batch->published_at
+            && $batch->assignments()->where('user_id', $userId)->exists(), 404);
+        $filters = $request->validate(['type' => ['nullable', 'in:HO,STORE'], 'division' => ['nullable', 'string', 'max:150']]);
+        $divisions = $batch->assignments()->where('user_id', $userId)->orderBy('division')->pluck('division');
+        $query = Position::query()->forHod($userId, $batch->id);
+        if (!empty($filters['type'])) $query->where('position_type', $filters['type']);
+        if (!empty($filters['division'])) {
+            abort_unless($divisions->containsStrict($filters['division']), 404);
+            $query->where('division', $filters['division']);
+        }
+        $positions = $query->orderBy('id')->paginate(50)->withQueryString();
+
+        return view('mpp.hod.positions', compact('batch', 'positions', 'divisions', 'filters'));
+    }
 }
