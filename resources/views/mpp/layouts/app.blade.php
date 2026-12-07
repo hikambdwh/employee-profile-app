@@ -29,7 +29,7 @@
                 <span class="text-sm font-semibold text-slate-600">HR / MPP</span>
                 <div class="flex items-center gap-3 text-sm">
                     <span>{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">@csrf <button class="kanmo-btn-secondary" type="submit">Sign out</button></form>
+                    <form method="POST" action="{{ route('mpp.logout') }}">@csrf <button class="kanmo-btn-secondary" type="submit">Sign out</button></form>
                 </div>
             </header>
             <main class="mx-auto max-w-7xl space-y-6 p-5 sm:p-8">
