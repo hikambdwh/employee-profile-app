@@ -37,6 +37,10 @@ class AuthenticatedSessionController extends Controller
 
     $user = $request->user();
 
+    if ($user->can('access-mpp')) {
+        return redirect()->route('home');
+    }
+
     if (in_array($user->role, ['admin', 'od'], true)) {
         return redirect()->route('dashboard');
     }

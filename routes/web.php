@@ -8,7 +8,7 @@ use App\Http\Controllers\ProgressReportController;
 use App\Http\Controllers\EmployeeExportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SetPicController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Mpp\ApplicationPortalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,21 +26,11 @@ Route::view(
   'attendance.all-division-attendance'
 );
 
-Route::get('/', function (Request $request) {
-  $user = $request->user();
-
-  if (in_array($user->role, ['admin', 'od'], true)) {
-    return redirect()->route('dashboard');
-  }
-
-  if ($user->role === 'employee') {
-    return redirect()->route('employee.form');
-  }
-
-  abort(403, 'Akun belum memiliki role yang valid.');
-})
+Route::get('/', ApplicationPortalController::class)
   ->middleware('auth')
   ->name('home');
+
+require __DIR__ . '/mpp.php';
 
 /*
 |--------------------------------------------------------------------------
