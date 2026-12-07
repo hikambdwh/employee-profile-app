@@ -15,5 +15,36 @@
         <section class="kanmo-card p-5"><p class="text-sm text-slate-600">{{ $label }}</p><p class="mt-2 text-2xl font-bold">{{ $count }}</p></section>
     @endforeach
 </div>
-<section class="kanmo-card p-6"><h2 class="text-lg font-semibold">HROD Preparation</h2><p class="mt-2 text-sm text-slate-600">Excel import, division assignment and publishing will be available in the next development phase. This batch is not automatically visible to HOD.</p></section>
+<section class="kanmo-card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">HROD Preparation · Excel import</h2>
+    @if($errors->any())
+        <div role="alert" class="rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{{ $errors->first() }}</div>
+    @endif
+    @if(in_array($batch->status, ['DRAFT','HROD_PREPARATION'], true) && !$batch->published_at && !$batch->positions_count)
+        <form method="POST" enctype="multipart/form-data" action="{{ route('mpp.imports.store', $batch) }}" class="space-y-4">
+            @csrf
+            <label class="kanmo-label" for="workbook">MPP template (.xlsx)</label>
+            <input class="kanmo-input" type="file" name="workbook" id="workbook" accept=".xlsx" required>
+            <p class="text-xs text-slate-500">Required sheets: HO-MPP and STORE DETAILS-MPP. Max 20 MB. Upload validates the file before saving positions.</p>
+            <button class="kanmo-btn-primary" type="submit">Upload &amp; validate</button>
+        </form>
+    @else
+        <p class="text-sm text-slate-600">A new import is not available for this batch. Existing working positions are protected from overwrite.</p>
+    @endif
+    @if($batch->positions_count)
+        <a href="{{ route('mpp.positions.index', $batch) }}" class="kanmo-btn-secondary">Review imported positions</a>
+    @endif
+    <div class="border-t border-stone-100 pt-4">
+        <h3 class="font-semibold">Recent uploads</h3>
+        @forelse($batch->imports()->latest('id')->limit(10)->get() as $upload)
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 py-3 text-sm">
+                <span class="break-all">{{ $upload->original_filename }} · {{ $upload->status }}</span>
+                <a class="font-semibold text-kanmo-700" href="{{ route('mpp.imports.show', [$batch, $upload]) }}">Details</a>
+            </div>
+        @empty
+            <p class="mt-2 text-sm text-slate-500">No uploads yet.</p>
+        @endforelse
+    </div>
+    <p class="text-xs text-slate-500">Division assignment and publishing will be implemented next. Imported positions remain private to HROD.</p>
+</section>
 @endsection

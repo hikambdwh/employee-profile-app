@@ -4,6 +4,7 @@ use App\Http\Controllers\Mpp\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Mpp\BatchController;
 use App\Http\Controllers\Mpp\DashboardController;
 use App\Http\Controllers\Mpp\HodDashboardController;
+use App\Http\Controllers\Mpp\ImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('mpp')->name('mpp.')->group(function () {
@@ -23,6 +24,10 @@ Route::prefix('mpp')->name('mpp.')
             Route::get('/batches', [BatchController::class, 'index'])->name('batches.index');
             Route::get('/batches/create', [BatchController::class, 'create'])->name('batches.create');
             Route::post('/batches', [BatchController::class, 'store'])->name('batches.store');
+            Route::post('/batches/{batch}/imports', [ImportController::class, 'store'])->name('imports.store');
+            Route::get('/batches/{batch}/imports/{import}', [ImportController::class, 'show'])->name('imports.show');
+            Route::post('/batches/{batch}/imports/{import}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+            Route::get('/batches/{batch}/positions', [ImportController::class, 'positions'])->name('positions.index');
             Route::get('/batches/{batch}', [BatchController::class, 'show'])
                 ->whereNumber('batch')->name('batches.show');
         });
