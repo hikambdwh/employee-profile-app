@@ -27,6 +27,7 @@
         @foreach (['HO' => 'Head Office · Division', 'STORE' => 'Store · Brand'] as $type => $heading)
             <section class="kanmo-card space-y-4 p-5">
                 <h2 class="text-lg font-semibold">{{ $heading }}</h2>
+<p class="text-xs text-slate-500">{{ $type === 'HO' ? 'Source: HO-MPP, column I (Division).' : 'Source: STORE DETAILS-MPP, column B (Brand) only.' }}</p>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="border-b border-stone-200 text-xs uppercase text-slate-500">

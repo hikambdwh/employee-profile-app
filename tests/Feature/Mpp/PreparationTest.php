@@ -116,6 +116,21 @@ class PreparationTest extends TestCase
             ->assertSee('Store Employee B')->assertDontSee('Store Employee A')->assertDontSee('HO Employee');
     }
 
+    public function test_store_assignment_catalog_excludes_ho_only_brands(): void
+    {
+        $this->batch->positions()->where('position_type', 'HO')->update(['brand' => 'SHARED SERVICES']);
+        $scopes = app(\App\Services\Mpp\PreparationService::class)->scopes($this->batch);
+        $this->assertSame(['HO|DIVISION A', 'STORE|ADIDAS', 'STORE|COACH'], array_keys($scopes));
+        $this->assertSame(2, $scopes['STORE|COACH']['total']);
+        $this->assertSame(2, $scopes['STORE|COACH']['december']);
+        $this->actingAs($this->hrod)->get(route('mpp.assignments.index', $this->batch))
+            ->assertOk()->assertDontSee('SHARED SERVICES');
+        $payload = $this->payload([$this->hodA->id], [$this->hodB->id], [$this->hodC->id]);
+        $payload['assignments'][] = ['scope_type' => 'STORE', 'scope_name' => 'SHARED SERVICES', 'user_ids' => [$this->hodB->id]];
+        $this->put(route('mpp.assignments.save', $this->batch), $payload)->assertSessionHasErrors('assignments');
+        $this->assertDatabaseCount('mpp_hod_assignments', 0);
+    }
+
     public function test_missing_store_brand_blocks_publication(): void
     {
         $this->batch->positions()->where('employee_name', 'Store Employee B')->update(['brand' => null]);

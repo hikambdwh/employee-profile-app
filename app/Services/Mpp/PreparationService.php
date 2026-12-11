@@ -26,6 +26,8 @@ class PreparationService
     public function scopes(Batch $batch): array
     {
         $scopes = [];
+        // HO-MPP column I: Division; STORE DETAILS-MPP column B: Brand.
+        // Never include HO brand values in the Store assignment catalog.
         foreach (['HO' => 'division', 'STORE' => 'brand'] as $type => $column) {
             $expression = "UPPER(TRIM(COALESCE({$column}, '')))";
             $rows = $batch->positions()->where('position_type', $type)

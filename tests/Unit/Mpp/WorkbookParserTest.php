@@ -24,6 +24,7 @@ class WorkbookParserTest extends TestCase
         $ho->fromArray(array_merge(['HOD', 'Unique JOB CODE', 'Type', 'Cost Center', 'PnL Mapping', 'Name', 'NIP', 'Join Date', 'Division', 'Department', 'Brand', 'Job Grade', 'Reporting Manager', 'Remarks for New Position (if any)'], $months), null, 'A4');
         $store->fromArray(array_merge(['Division', 'Brand', 'Store Code', 'Status', 'Mall', 'Current Job Holder', 'NIP', 'Join Date', 'Emp Status', 'Budgeted (title)'], $months), null, 'A7');
         $plan = array_fill(0, 12, 'Y');
+        $ho->fromArray(array_merge(['HOD A', 'HO-001', 'Existing', null, null, 'HO Employee', '11111', null, 'DIVISION A', null, 'SHARED SERVICES', null, null, null], $plan), null, 'A5');
         $store->fromArray(array_merge(['DIVISION A', 'Brand A', 'S01', 'Existing', 'Mall', 'Employee A', 'Will Replace from Ciputra World', null, 'Full Time', 'SA'], $plan), null, 'A8');
         $store->fromArray(array_merge(['DIVISION A', 'Brand A', 'S01', 'Existing', 'Mall', 'Employee B', '12345', null, 'Full Time', null], $plan), null, 'A9');
         $store->fromArray(array_merge(['DIVISION A', 'Brand A', 'S01', 'Existing', 'Mall', 'VACANT', null, null, 'Full Time', null], $plan), null, 'A10');
@@ -36,11 +37,15 @@ class WorkbookParserTest extends TestCase
             self::assertSame(3, $result['stats']['STORE']['positions']);
             self::assertSame(3, $result['stats']['STORE']['december']);
             self::assertSame(1, $result['stats']['STORE']['vacant']);
-            self::assertNull($result['positions'][0]['employee_id']);
-            self::assertStringContainsString('Will Replace from Ciputra World', $result['positions'][0]['remarks']);
-            self::assertFalse($result['positions'][0]['is_vacant']);
-            self::assertNull($result['positions'][1]['job_title']);
-            self::assertTrue($result['positions'][2]['is_vacant']);
+            self::assertSame('HO', $result['positions'][0]['position_type']);
+            self::assertSame('SHARED SERVICES', $result['positions'][0]['brand']);
+            self::assertSame('STORE', $result['positions'][1]['position_type']);
+            self::assertSame('Brand A', $result['positions'][1]['brand']);
+            self::assertNull($result['positions'][1]['employee_id']);
+            self::assertStringContainsString('Will Replace from Ciputra World', $result['positions'][1]['remarks']);
+            self::assertFalse($result['positions'][1]['is_vacant']);
+            self::assertNull($result['positions'][2]['job_title']);
+            self::assertTrue($result['positions'][3]['is_vacant']);
             self::assertSame(3, $result['warning_count']);
         } finally {
             $workbook->disconnectWorksheets();

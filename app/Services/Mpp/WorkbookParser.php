@@ -209,7 +209,10 @@ class WorkbookParser
             'cost_center' => $ho ? $this->text($v[3], 150, 'cost center') : null,
             'pnl_mapping' => $ho ? $this->text($v[4], 100, 'PnL mapping') : null,
             'department' => $ho ? $this->text($v[9], 150, 'department') : null,
-            'brand' => $this->text($v[$ho ? 10 : 1], 150, 'brand'),
+            // HO-MPP K is descriptive only; Store assignment uses STORE DETAILS-MPP B.
+            'brand' => $ho
+                ? $this->text($v[10], 150, 'HO brand')
+                : $this->text($v[1], 150, 'Store brand'),
             'job_grade' => $ho ? $this->text($v[11], 100, 'job grade') : null,
             'reporting_manager' => $ho ? $this->text($v[12], 200, 'reporting manager') : null,
             'remarks' => $remarks,
