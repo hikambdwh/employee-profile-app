@@ -73,6 +73,7 @@
                 snapshot is locked.</p>
             <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-secondary">View HOD assignments</a>
             <a href="{{ route('mpp.batches.changes', $batch) }}" class="kanmo-btn-secondary">Baseline comparison &amp; audit log</a>
+            <a href="{{ route('mpp.batches.submissions', $batch) }}" class="kanmo-btn-secondary">Submission monitoring &amp; activity log</a>
         @elseif($batch->positions_count && in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true))
             <p class="text-sm text-slate-600">Assign at least one HOD to each HO division and Store brand before publishing
                 the batch.</p>

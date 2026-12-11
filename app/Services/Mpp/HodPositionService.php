@@ -24,8 +24,8 @@ class HodPositionService
     public function canEdit(Batch $batch, int $userId): bool
     {
         return $batch->status === Batch::HOD_UPDATE && $batch->published_at && !$batch->closed_at
-            && $batch->submissions()->where('user_id', $userId)
-                ->whereIn('status', [Submission::PENDING, Submission::IN_PROGRESS])->exists();
+            && $batch->submissions()->where('user_id', $userId)->exists()
+            && app(ScopeSubmissionService::class)->openAssignments($batch, $userId)->isNotEmpty();
     }
 
     private function lockBatch(Batch $batch, int $userId): Batch
@@ -54,14 +54,10 @@ class HodPositionService
         return hash('sha256', serialize($values));
     }
 
-    private function ensureSharedScopeOpen(Batch $batch, string $type, string $name): void
+    public function ensureSharedScopeOpen(Batch $batch, string $type, string $name): void
     {
-        // Until the shared submission workflow is implemented, never mutate a scope
-        // that another member has already submitted.
-        $members = $batch->assignments()->where('scope_type', $type)
-            ->whereRaw('UPPER(TRIM(division)) = ?', [mb_strtoupper(trim($name))])->select('user_id');
-        abort_if($batch->submissions()->whereIn('user_id', $members)
-            ->where('status', Submission::SUBMITTED)->exists(), 409, 'This shared group contains a submitted plan.');
+        abort_if(app(ScopeSubmissionService::class)->isLocked($batch, $type, $name),
+            409, 'This group has been submitted. Contact HROD to reopen it.');
     }
 
     private function lockPosition(Batch $batch, int $userId, int $id, string $revision): Position

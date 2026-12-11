@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Mpp\Batch;
 use App\Models\Mpp\Position;
 use App\Services\Mpp\HodPositionService;
+use App\Services\Mpp\ScopeSubmissionService;
 use Illuminate\Http\Request;
 
 class HodDashboardController extends Controller
@@ -52,7 +53,13 @@ class HodDashboardController extends Controller
         $stats = (clone $query)->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_vacant = 1 THEN 1 ELSE 0 END) as vacant, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->first();
         $positions = $query->orderBy('id')->paginate(50)->withQueryString();
         $canEdit = $service->canEdit($batch, $userId);
+        $groups = app(ScopeSubmissionService::class)->groups($batch, $userId);
+        $openKeys = $groups->reject(fn ($group) => $group['locked'])->keys();
+        $canAdd = $canEdit && (empty($filters['assignment']) || $openKeys->containsStrict(
+            ScopeSubmissionService::key($assignments->firstWhere('id', (int) $filters['assignment'])->scope_type,
+                $assignments->firstWhere('id', (int) $filters['assignment'])->division)));
+        $canSubmit = !$batch->closed_at;
 
-        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters', 'stats', 'canEdit'));
+        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters', 'stats', 'canEdit', 'groups', 'openKeys', 'canAdd', 'canSubmit'));
     }
 }

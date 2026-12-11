@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Mpp\Batch;
 use App\Models\Mpp\Position;
 use App\Services\Mpp\HodPositionService;
+use App\Services\Mpp\ScopeSubmissionService;
 use Illuminate\Http\Request;
 
 class HodPositionController extends Controller
@@ -36,8 +37,9 @@ class HodPositionController extends Controller
         $service->assertVisible($batch, $userId);
         abort_unless($service->canEdit($batch, $userId), 409);
         $data = $request->validate(['assignment' => ['nullable', 'integer', 'min:1']]);
-        $assignments = $batch->assignments()->where('user_id', $userId)->orderBy('scope_type')->orderBy('division')->get();
+        $assignments = app(ScopeSubmissionService::class)->openAssignments($batch, $userId);
         $assignment = isset($data['assignment']) ? $service->assignment($batch, $userId, (int) $data['assignment']) : null;
+        if ($assignment) $service->ensureSharedScopeOpen($batch, $assignment->scope_type, $assignment->division);
         return view('mpp.hod.create', compact('batch', 'assignments', 'assignment'));
     }
 
@@ -72,6 +74,7 @@ class HodPositionController extends Controller
         $service->assertVisible($batch, $userId);
         abort_unless($service->canEdit($batch, $userId), 409);
         $position = $service->position($batch, $userId, $position);
+        $service->ensureSharedScopeOpen($batch, $position->position_type, $position->position_type === 'HO' ? $position->division : (string) $position->brand);
         $revision = $service->revision($position);
         return view('mpp.hod.edit', compact('batch', 'position', 'revision'));
     }

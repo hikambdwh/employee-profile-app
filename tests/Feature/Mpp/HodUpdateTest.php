@@ -119,10 +119,47 @@ class HodUpdateTest extends TestCase
         $this->actingAs($this->hrod)->get(route('mpp.batches.changes', $this->batch))->assertOk()->assertSee('Position removed');
     }
 
-    public function test_submitted_shared_group_blocks_writes(): void
+    public function test_one_hod_submission_locks_shared_group_but_not_other_assignments(): void
     {
-        $this->batch->submissions()->where('user_id', $this->b->id)->update(['status' => Submission::SUBMITTED]);
-        $this->actingAs($this->a)->put(route('mpp.hod.positions.monthly', [$this->batch, $this->position]), $this->months('N') + ['revision' => $this->revision()])->assertStatus(409);
-        $this->assertDatabaseCount('mpp_change_logs', 0);
+        $otherGroup = HodAssignment::create(['batch_id' => $this->batch->id, 'scope_type' => 'HO', 'division' => 'COACH', 'user_id' => $this->a->id]);
+        $submit = route('mpp.hod.submissions.submit', [$this->batch, $this->assignment]);
+        $this->actingAs($this->a)->post($submit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('mpp_scope_submission_events', ['scope_type' => 'STORE', 'scope_name' => 'COACH', 'action' => 'SUBMITTED', 'performed_by' => $this->a->id, 'position_count' => 1, 'december_headcount' => 1]);
+        $this->assertDatabaseHas('mpp_submissions', ['user_id' => $this->a->id, 'status' => Submission::IN_PROGRESS]);
+        $this->assertDatabaseHas('mpp_submissions', ['user_id' => $this->b->id, 'status' => Submission::SUBMITTED]);
+        $this->actingAs($this->b)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()->assertSee('SUBMITTED')->assertSee($this->a->name);
+        $this->put(route('mpp.hod.positions.monthly', [$this->batch, $this->position]), $this->months('N') + ['revision' => $this->revision()])->assertStatus(409);
+        $this->actingAs($this->a)->delete(route('mpp.hod.positions.destroy', [$this->batch, $this->position]), ['revision' => $this->revision(), 'reason' => 'Test', 'acknowledge' => 1])->assertStatus(409);
+        $this->post($submit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertStatus(409);
+        $this->post(route('mpp.hod.positions.store', $this->batch), $this->months() + ['assignment_id' => $this->assignment->id, 'holder_status' => 'vacant', 'division' => 'Division A', 'store_code' => 'S01', 'job_title' => 'SA'])->assertStatus(409);
+        $this->post(route('mpp.hod.positions.store', $this->batch), $this->months() + ['assignment_id' => $otherGroup->id, 'holder_status' => 'vacant', 'job_code' => 'HO-001'])->assertRedirect();
+        $this->assertDatabaseHas('mpp_positions', ['position_type' => 'HO', 'division' => 'COACH']);
+        $this->assertDatabaseCount('mpp_scope_submission_events', 1);
+        $this->actingAs($this->other)->post($submit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertNotFound();
+    }
+
+    public function test_reopen_and_resubmit_keep_original_actor_history(): void
+    {
+        $submit = route('mpp.hod.submissions.submit', [$this->batch, $this->assignment]);
+        $this->actingAs($this->a)->post($submit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertRedirect();
+        $first = \App\Models\Mpp\ScopeSubmissionEvent::firstOrFail();
+        $reopen = route('mpp.batches.submissions.reopen', [$this->batch, $this->assignment]);
+        $this->post($reopen, ['expected_event_id' => $first->id, 'reason' => 'Review'])->assertForbidden();
+        $this->actingAs($this->hrod)->get(route('mpp.batches.submissions', $this->batch))->assertOk()->assertSee($this->a->name);
+        $this->post($reopen, ['expected_event_id' => $first->id])->assertSessionHasErrors('reason');
+        $this->post($reopen, ['expected_event_id' => $first->id, 'reason' => 'Review required'])->assertRedirect();
+        $second = \App\Models\Mpp\ScopeSubmissionEvent::latest('id')->firstOrFail();
+        $this->assertSame('REOPENED', $second->action);
+        $this->assertSame($this->hrod->id, $second->performed_by);
+        $bAssignment = $this->batch->assignments()->where('user_id', $this->b->id)->firstOrFail();
+        $this->actingAs($this->b)->put(route('mpp.hod.positions.monthly', [$this->batch, $this->position]), $this->months('N') + ['revision' => $this->revision()])->assertRedirect();
+        $bSubmit = route('mpp.hod.submissions.submit', [$this->batch, $bAssignment]);
+        $this->post($bSubmit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertStatus(409);
+        $this->post($bSubmit, ['expected_event_id' => $second->id, 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseCount('mpp_scope_submission_events', 3);
+        $this->assertDatabaseHas('mpp_scope_submission_events', ['id' => $first->id, 'performed_by' => $this->a->id]);
+        $this->assertDatabaseHas('mpp_scope_submission_events', ['action' => 'SUBMITTED', 'performed_by' => $this->b->id, 'december_headcount' => 0]);
+        $this->assertDatabaseCount('mpp_baseline_positions', 1);
+        $this->assertSame(Batch::HOD_UPDATE, $this->batch->fresh()->status);
     }
 }
