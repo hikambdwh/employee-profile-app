@@ -6,6 +6,8 @@ use App\Http\Controllers\Mpp\UserManagementController;
 use App\Http\Controllers\Mpp\PreparationController;
 use App\Http\Controllers\Mpp\DashboardController;
 use App\Http\Controllers\Mpp\HodDashboardController;
+use App\Http\Controllers\Mpp\HodPositionController;
+use App\Http\Controllers\Mpp\ChangeLogController;
 use App\Http\Controllers\Mpp\ImportController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +37,7 @@ Route::prefix('mpp')->name('mpp.')
             Route::get('/batches/{batch}/imports/{import}', [ImportController::class, 'show'])->name('imports.show');
             Route::post('/batches/{batch}/imports/{import}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
             Route::get('/batches/{batch}/positions', [ImportController::class, 'positions'])->name('positions.index');
+            Route::get('/batches/{batch}/changes', [ChangeLogController::class, 'index'])->name('batches.changes');
             Route::get('/batches/{batch}/assignments', [PreparationController::class, 'index'])->name('assignments.index');
             Route::put('/batches/{batch}/assignments', [PreparationController::class, 'save'])->name('assignments.save');
             Route::post('/batches/{batch}/publish', [PreparationController::class, 'publish'])->name('batches.publish');
@@ -46,4 +49,14 @@ Route::prefix('mpp')->name('mpp.')
             ->middleware('can:access-mpp-hod')->name('hod.index');
         Route::get('/hod/batches/{batch}', [HodDashboardController::class, 'show'])
             ->middleware('can:access-mpp-hod')->name('hod.batches.show');
+
+        Route::prefix('hod/batches/{batch}/positions')->name('hod.positions.')
+            ->middleware('can:access-mpp-hod')->group(function () {
+                Route::get('/create', [HodPositionController::class, 'create'])->name('create');
+                Route::post('/', [HodPositionController::class, 'store'])->name('store');
+                Route::get('/{position}/edit', [HodPositionController::class, 'edit'])->whereNumber('position')->name('edit');
+                Route::put('/{position}/replace', [HodPositionController::class, 'replace'])->whereNumber('position')->name('replace');
+                Route::put('/{position}/monthly', [HodPositionController::class, 'monthly'])->whereNumber('position')->name('monthly');
+                Route::delete('/{position}', [HodPositionController::class, 'destroy'])->whereNumber('position')->name('destroy');
+            });
     });

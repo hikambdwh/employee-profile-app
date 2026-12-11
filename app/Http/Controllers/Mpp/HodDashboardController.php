@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mpp;
 use App\Http\Controllers\Controller;
 use App\Models\Mpp\Batch;
 use App\Models\Mpp\Position;
+use App\Services\Mpp\HodPositionService;
 use Illuminate\Http\Request;
 
 class HodDashboardController extends Controller
@@ -25,7 +26,7 @@ class HodDashboardController extends Controller
         return view('mpp.hod.index', compact('batches'));
     }
 
-    public function show(Request $request, Batch $batch)
+    public function show(Request $request, Batch $batch, HodPositionService $service)
     {
         $userId = $request->user()->id;
         abort_unless($batch->status === Batch::HOD_UPDATE && $batch->published_at
@@ -48,8 +49,10 @@ class HodDashboardController extends Controller
             abort_unless($assignment, 404);
             $query->inPlanningScope('HO', $assignment->division);
         }
+        $stats = (clone $query)->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_vacant = 1 THEN 1 ELSE 0 END) as vacant, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->first();
         $positions = $query->orderBy('id')->paginate(50)->withQueryString();
+        $canEdit = $service->canEdit($batch, $userId);
 
-        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters'));
+        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters', 'stats', 'canEdit'));
     }
 }

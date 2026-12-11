@@ -1,11 +1,19 @@
 @extends('mpp.layouts.app')
 @section('title', 'My assigned positions')
 @section('content')
-    <p class="text-sm text-slate-500">
-        Read-only preview. Add, replace, delete and monthly editing will be implemented in the next phase.</p>
+    @if(!$canEdit)<p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Planning is read-only for this account.</p>@endif
     <div><a class="text-sm font-semibold text-kanmo-700" href="{{ route('mpp.hod.index') }}">&larr; HOD Workspace</a>
         <h1 class="mt-3 text-3xl font-bold">My assigned positions</h1>
         <p class="mt-2 text-sm text-slate-600">{{ $batch->name }} · {{ $positions->total() }} matching positions</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+        @if($canEdit)<a class="kanmo-btn-primary" href="{{ route('mpp.hod.positions.create', [$batch, 'assignment' => $filters['assignment'] ?? null]) }}">+ Add Employee / VACANT</a>@endif
+        <p class="text-sm text-slate-600">Changes are shared with other HODs assigned to the same group.</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+        @foreach(['Total positions' => $stats->total, 'Vacant positions' => $stats->vacant, 'December headcount' => $stats->december] as $label => $count)
+            <section class="kanmo-card p-4"><p class="text-sm text-slate-500">{{ $label }}</p><p class="mt-2 text-2xl font-bold">{{ (int) $count }}</p></section>
+        @endforeach
     </div>
     <form method="GET" class="kanmo-card flex flex-wrap items-end gap-4 p-5">
         <div><label class="kanmo-label" for="type">Position type</label><select class="kanmo-select" id="type"
@@ -38,6 +46,7 @@
                         @foreach (\App\Models\Mpp\Position::MONTHS as $month)
                             <th class="px-2 py-2">{{ ucfirst(substr($month, 0, 3)) }}</th>
                         @endforeach
+                        @if($canEdit)<th class="px-3 py-2">Action</th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -54,9 +63,10 @@
                             @foreach (\App\Models\Mpp\Position::MONTHS as $month)
                                 <td class="px-2">{{ $p->{$month} === null ? '—' : ($p->{$month} ? 'Y' : 'N') }}</td>
                             @endforeach
+                            @if($canEdit)<td class="px-3 py-2"><a class="font-semibold text-kanmo-700" href="{{ route('mpp.hod.positions.edit', [$batch, $p]) }}">Manage</a></td>@endif
                         </tr>
                     @empty<tr>
-                            <td colspan="20" class="p-6 text-center text-slate-500">No matching positions.</td>
+                            <td colspan="{{ $canEdit ? 21 : 20 }}" class="p-6 text-center text-slate-500">No matching positions.</td>
                         </tr>
                     @endforelse
                 </tbody>
