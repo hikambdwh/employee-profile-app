@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Mpp\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Mpp\BatchController;
+use App\Http\Controllers\Mpp\UserManagementController;
 use App\Http\Controllers\Mpp\PreparationController;
 use App\Http\Controllers\Mpp\DashboardController;
 use App\Http\Controllers\Mpp\HodDashboardController;
@@ -22,6 +23,11 @@ Route::prefix('mpp')->name('mpp.')
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::middleware('can:manage-mpp')->group(function () {
+            Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+            Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
+            Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+            Route::post('/users/{user}/roles', [UserManagementController::class, 'grant'])->whereNumber('user')->name('users.grant');
+            Route::delete('/users/{user}/roles/{role}', [UserManagementController::class, 'revoke'])->whereNumber('user')->name('users.revoke');
             Route::get('/batches', [BatchController::class, 'index'])->name('batches.index');
             Route::get('/batches/create', [BatchController::class, 'create'])->name('batches.create');
             Route::post('/batches', [BatchController::class, 'store'])->name('batches.store');

@@ -16,6 +16,7 @@
             <nav class="mt-8 flex flex-wrap gap-2 lg:flex-col" aria-label="MPP navigation">
                 <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.dashboard') ? 'bg-kanmo-50 text-kanmo-700' : '' }}" href="{{ route('mpp.dashboard') }}">Dashboard</a>
                 @can('manage-mpp')
+                    <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.users.*') ? 'bg-kanmo-50 text-kanmo-700' : '' }}" href="{{ route('mpp.users.index') }}">User Management</a>
                     <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.batches.*') ? 'bg-kanmo-50 text-kanmo-700' : '' }}" href="{{ route('mpp.batches.index') }}">Batch Management</a>
                 @endcan
                 @can('access-mpp-hod')
