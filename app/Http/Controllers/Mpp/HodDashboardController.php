@@ -15,12 +15,11 @@ class HodDashboardController extends Controller
         $batches = Batch::query()->where('status', Batch::HOD_UPDATE)
             ->whereNotNull('published_at')
             ->whereHas('assignments', fn ($q) => $q->where('user_id', $userId))
-            ->with(['assignments' => fn ($q) => $q->where('user_id', $userId)])
+            ->with(['assignments' => fn ($q) => $q->where('user_id', $userId)->orderBy('scope_type')->orderBy('division')])
             ->latest('id')->paginate(15);
 
         foreach ($batches as $batch) {
-            $batch->visible_position_count = Position::query()
-                ->forHod($userId, $batch->id)->count();
+            $batch->visible_position_count = Position::query()->forHod($userId, $batch->id)->count();
         }
 
         return view('mpp.hod.index', compact('batches'));
@@ -31,16 +30,26 @@ class HodDashboardController extends Controller
         $userId = $request->user()->id;
         abort_unless($batch->status === Batch::HOD_UPDATE && $batch->published_at
             && $batch->assignments()->where('user_id', $userId)->exists(), 404);
-        $filters = $request->validate(['type' => ['nullable', 'in:HO,STORE'], 'division' => ['nullable', 'string', 'max:150']]);
-        $divisions = $batch->assignments()->where('user_id', $userId)->orderBy('division')->pluck('division');
+        $filters = $request->validate([
+            'type' => ['nullable', 'in:HO,STORE'], 'assignment' => ['nullable', 'integer', 'min:1'],
+            'division' => ['nullable', 'string', 'max:150'],
+        ]);
+        $assignments = $batch->assignments()->where('user_id', $userId)->orderBy('scope_type')->orderBy('division')->get();
         $query = Position::query()->forHod($userId, $batch->id);
         if (!empty($filters['type'])) $query->where('position_type', $filters['type']);
+        if (!empty($filters['assignment'])) {
+            $assignment = $assignments->firstWhere('id', (int) $filters['assignment']);
+            abort_unless($assignment, 404);
+            $query->inPlanningScope($assignment->scope_type, $assignment->division);
+        }
+        // Legacy division links can only filter HO; never use them to grant Store access.
         if (!empty($filters['division'])) {
-            abort_unless($divisions->containsStrict($filters['division']), 404);
-            $query->where('division', $filters['division']);
+            $assignment = $assignments->first(fn ($a) => $a->scope_type === 'HO' && mb_strtoupper(trim($a->division)) === mb_strtoupper(trim($filters['division'])));
+            abort_unless($assignment, 404);
+            $query->inPlanningScope('HO', $assignment->division);
         }
         $positions = $query->orderBy('id')->paginate(50)->withQueryString();
 
-        return view('mpp.hod.positions', compact('batch', 'positions', 'divisions', 'filters'));
+        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters'));
     }
 }

@@ -13,30 +13,36 @@ class PreparationController extends Controller
 {
     public function index(Batch $batch, PreparationService $service)
     {
-        $assignments = $batch->assignments()->with('user')->get()->keyBy('division');
-        $divisions = $service->divisions($batch);
-        // After publication, retain the original assignment list even if all working positions in a division are removed.
+        $assignments = $batch->assignments()->with('user')->get()
+            ->groupBy(fn ($a) => PreparationService::key($a->scope_type, $a->division));
+        $scopes = $service->scopes($batch);
         if ($batch->published_at) {
-            $divisions = $assignments->keys()->sort()->values()->all();
+            foreach ($assignments as $key => $group) {
+                $a = $group->first();
+                $scopes[$key] ??= ['type' => $a->scope_type, 'name' => $a->division, 'total' => 0, 'december' => 0];
+            }
         }
         $users = User::query()->whereIn('id', UserRole::query()->select('user_id')->where('role', UserRole::HOD))
             ->orderBy('name')->get(['id', 'name', 'employee_id']);
-        $counts = $batch->positions()->selectRaw('division, COUNT(*) as total, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december_count')
-            ->groupBy('division')->get()->keyBy('division');
-        $sourceHods = $batch->positions()->whereNotNull('hod_name')->select('division', 'hod_name')->distinct()->get()->groupBy('division');
-        $editable = $service->editable($batch) && $batch->imports()->where('status', 'SUCCESS')->exists() && count($divisions) > 0;
-        $ready = $editable && count($divisions) === $assignments->count()
-            && collect($divisions)->every(fn ($division) => $assignments->has($division) && $users->contains('id', $assignments[$division]->user_id));
+        $sourceHods = $batch->positions()->where('position_type', 'HO')->whereNotNull('hod_name')
+            ->select('division', 'hod_name')->distinct()->get()
+            ->groupBy(fn ($p) => PreparationService::key('HO', $p->division));
+        $editable = $service->editable($batch) && $batch->imports()->where('status', 'SUCCESS')->exists() && count($scopes) > 0;
+        $covered = collect($scopes)->filter(fn ($scope, $key) => $scope['name'] !== ''
+            && $assignments->has($key) && $assignments[$key]->every(fn ($a) => $users->contains('id', $a->user_id)))->count();
+        $ready = $editable && count($scopes) === $covered && $assignments->count() === $covered;
 
-        return view('mpp.assignments.index', compact('batch', 'assignments', 'divisions', 'users', 'counts', 'sourceHods', 'editable', 'ready'));
+        return view('mpp.assignments.index', compact('batch', 'assignments', 'scopes', 'users', 'sourceHods', 'editable', 'ready', 'covered'));
     }
 
     public function save(Request $request, Batch $batch, PreparationService $service)
     {
         $data = $request->validate([
             'assignments' => ['required', 'array', 'max:500'],
-            'assignments.*.division' => ['required', 'string', 'max:150', 'distinct'],
-            'assignments.*.user_id' => ['nullable', 'integer', 'min:1'],
+            'assignments.*.scope_type' => ['required', 'in:HO,STORE'],
+            'assignments.*.scope_name' => ['required', 'string', 'max:150'],
+            'assignments.*.user_ids' => ['sometimes', 'array', 'max:100'],
+            'assignments.*.user_ids.*' => ['required', 'integer', 'min:1'],
         ]);
         $service->save($batch, $data['assignments']);
 
@@ -49,6 +55,6 @@ class PreparationController extends Controller
         $count = $service->publish($batch);
 
         return redirect()->route('mpp.batches.show', $batch)
-            ->with('success', "Batch published. {$count} baseline positions saved; HODs can now access their assigned divisions.");
+            ->with('success', "Batch published. {$count} baseline positions saved; HODs can now access their assigned HO divisions and Store brands.");
     }
 }

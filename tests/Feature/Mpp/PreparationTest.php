@@ -3,7 +3,7 @@
 namespace Tests\Feature\Mpp;
 
 use App\Models\Mpp\Batch;
-use App\Models\Mpp\BaselinePosition;
+use App\Models\Mpp\HodAssignment;
 use App\Models\Mpp\MppImport;
 use App\Models\Mpp\Position;
 use App\Models\Mpp\UserRole;
@@ -19,6 +19,7 @@ class PreparationTest extends TestCase
     private User $hrod;
     private User $hodA;
     private User $hodB;
+    private User $hodC;
     private Batch $batch;
 
     protected function setUp(): void
@@ -29,13 +30,19 @@ class PreparationTest extends TestCase
         $this->hrod = $this->account('hrod');
         $this->hodA = $this->account('hod');
         $this->hodB = $this->account('hod');
+        $this->hodC = $this->account('hod');
         $this->batch = Batch::create(['name' => 'MPP test', 'year' => 2027, 'status' => Batch::HROD_PREPARATION, 'created_by' => $this->hrod->id]);
         $import = MppImport::create(['batch_id' => $this->batch->id, 'original_filename' => 'sample.xlsx', 'file_path' => 'test.xlsx', 'status' => 'SUCCESS', 'uploaded_by' => $this->hrod->id]);
-        foreach ([['Division A', 'Employee A', false, 'HO'], ['Division A', 'VACANT', true, 'STORE'], ['Division B', 'Employee B', false, 'STORE']] as [$division, $name, $vacant, $type]) {
+        foreach ([
+            ['Division A', 'COACH', 'HO Employee', false, 'HO'],
+            ['Division A', 'COACH', 'Store Employee A', false, 'STORE'],
+            ['Division B', 'coach', 'VACANT', true, 'STORE'],
+            ['Division A', 'ADIDAS', 'Store Employee B', false, 'STORE'],
+        ] as [$division, $brand, $name, $vacant, $type]) {
             Position::create([
                 'batch_id' => $this->batch->id, 'position_key' => (string) Str::uuid(),
-                'position_type' => $type, 'division' => $division, 'employee_name' => $name,
-                'is_vacant' => $vacant, 'december' => true, 'january' => null,
+                'position_type' => $type, 'division' => $division, 'brand' => $brand,
+                'employee_name' => $name, 'is_vacant' => $vacant, 'december' => true, 'january' => null,
                 'import_id' => $import->id, 'created_by' => $this->hrod->id,
             ]);
         }
@@ -43,69 +50,80 @@ class PreparationTest extends TestCase
 
     private function account(string $role): User
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'admin', 'employee_id' => fake()->unique()->numerify('########')]);
         UserRole::create(['user_id' => $user->id, 'role' => $role]);
         return $user;
     }
 
-    private function saveAssignments(?int $second): void
+    private function payload(array $ho, array $coach, array $adidas): array
     {
-        $this->actingAs($this->hrod)->put(route('mpp.assignments.save', $this->batch), ['assignments' => [
-            ['division' => 'Division A', 'user_id' => $this->hodA->id],
-            ['division' => 'Division B', 'user_id' => $second],
-        ]])->assertRedirect();
+        return ['assignments' => [
+            ['scope_type' => 'HO', 'scope_name' => 'DIVISION A', 'user_ids' => $ho],
+            ['scope_type' => 'STORE', 'scope_name' => 'COACH', 'user_ids' => $coach],
+            ['scope_type' => 'STORE', 'scope_name' => 'ADIDAS', 'user_ids' => $adidas],
+        ]];
     }
 
-    public function test_incomplete_assignments_prevent_publication(): void
+    public function test_incomplete_groups_prevent_publication(): void
     {
-        $this->saveAssignments(null);
+        $this->actingAs($this->hrod)->put(route('mpp.assignments.save', $this->batch),
+            $this->payload([$this->hodA->id], [$this->hodB->id], []))->assertRedirect();
         $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertSessionHasErrors('assignments');
         $this->assertDatabaseCount('mpp_baseline_positions', 0);
         $this->assertSame(Batch::HROD_PREPARATION, $this->batch->fresh()->status);
     }
 
-    public function test_non_hod_account_cannot_be_assigned(): void
+    public function test_non_hod_and_fake_scope_are_rejected(): void
     {
-        $this->actingAs($this->hrod)->put(route('mpp.assignments.save', $this->batch), ['assignments' => [
-            ['division' => 'Division A', 'user_id' => $this->hrod->id],
-            ['division' => 'Division B', 'user_id' => $this->hodB->id],
-        ]])->assertSessionHasErrors('assignments');
+        $this->actingAs($this->hrod)->put(route('mpp.assignments.save', $this->batch),
+            $this->payload([$this->hrod->id], [$this->hodB->id], [$this->hodC->id]))->assertSessionHasErrors('assignments');
+        $payload = $this->payload([$this->hodA->id], [$this->hodB->id], [$this->hodC->id]);
+        $payload['assignments'][1]['scope_name'] = 'Unknown';
+        $this->put(route('mpp.assignments.save', $this->batch), $payload)->assertSessionHasErrors('assignments');
         $this->assertDatabaseCount('mpp_hod_assignments', 0);
     }
 
-    public function test_publish_copies_positions_once_and_isolates_divisions(): void
+    public function test_publish_links_snapshot_and_shared_scope_without_duplicate_positions(): void
     {
-        $this->saveAssignments($this->hodB->id);
+        $payload = $this->payload([$this->hodA->id], [$this->hodA->id, $this->hodB->id, $this->hodB->id], [$this->hodC->id]);
+        $this->actingAs($this->hrod)->get(route('mpp.assignments.index', $this->batch))->assertOk()->assertSee('COACH');
+        $this->put(route('mpp.assignments.save', $this->batch), $payload)->assertRedirect();
+        $this->assertDatabaseCount('mpp_hod_assignments', 4);
         $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertRedirect(route('mpp.batches.show', $this->batch));
-        $this->assertDatabaseCount('mpp_baseline_positions', 3);
-        $this->assertDatabaseCount('mpp_submissions', 2);
+        $this->assertDatabaseCount('mpp_positions', 4);
+        $this->assertDatabaseCount('mpp_baseline_positions', 4);
+        $this->assertDatabaseCount('mpp_submissions', 3);
         $this->assertSame(Batch::HOD_UPDATE, $this->batch->fresh()->status);
-        foreach ($this->batch->positions as $position) {
-            $this->assertSame($position->position_key, $position->baseline->position_key);
-            $this->assertSame($position->employee_name, $position->baseline->employee_name);
-            $this->assertSame($position->december, $position->baseline->december);
-            $this->assertNull($position->baseline->january);
-            $this->assertNotNull($position->hod_assignment_id);
+        foreach ($this->batch->positions as $p) {
+            $this->assertNotNull($p->baseline_position_id);
+            $this->assertSame($p->position_key, $p->baseline->position_key);
+            $this->assertSame($p->employee_name, $p->baseline->employee_name);
+            $this->assertTrue($p->baseline->december);
+            $this->assertNull($p->baseline->january);
+            $this->assertNull($p->hod_assignment_id);
         }
         $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertStatus(409);
-        $this->put(route('mpp.assignments.save', $this->batch), ['assignments' => [
-            ['division' => 'Division A', 'user_id' => $this->hodA->id],
-            ['division' => 'Division B', 'user_id' => $this->hodB->id],
-        ]])->assertStatus(409);
+        $this->put(route('mpp.assignments.save', $this->batch), $payload)->assertStatus(409);
         $this->actingAs($this->hodA)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()
-            ->assertSee('Employee A')->assertSee('VACANT')->assertDontSee('Employee B');
-        $this->get(route('mpp.hod.batches.show', [$this->batch, 'division' => 'Division B']))->assertNotFound();
-        $this->get(route('mpp.assignments.index', $this->batch))->assertForbidden();
+            ->assertSee('HO Employee')->assertSee('Store Employee A')->assertSee('VACANT')->assertDontSee('Store Employee B');
         $this->actingAs($this->hodB)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()
-            ->assertSee('Employee B')->assertDontSee('Employee A');
+            ->assertSee('Store Employee A')->assertSee('VACANT')->assertDontSee('HO Employee')->assertDontSee('Store Employee B');
+        $other = HodAssignment::where('user_id', $this->hodC->id)->firstOrFail();
+        $this->get(route('mpp.hod.batches.show', [$this->batch, 'assignment' => $other->id]))->assertNotFound();
+        $this->get(route('mpp.hod.batches.show', [$this->batch, 'division' => 'DIVISION A']))->assertNotFound();
+        $this->get(route('mpp.assignments.index', $this->batch))->assertForbidden();
+        $this->actingAs($this->hodC)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()
+            ->assertSee('Store Employee B')->assertDontSee('Store Employee A')->assertDontSee('HO Employee');
     }
 
-    public function test_same_hod_can_own_two_divisions_with_one_submission(): void
+    public function test_missing_store_brand_blocks_publication(): void
     {
-        $this->saveAssignments($this->hodA->id);
-        $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertRedirect();
-        $this->assertDatabaseCount('mpp_hod_assignments', 2);
-        $this->assertDatabaseCount('mpp_submissions', 1);
-        $this->actingAs($this->hodB)->get(route('mpp.hod.batches.show', $this->batch))->assertNotFound();
+        $this->batch->positions()->where('employee_name', 'Store Employee B')->update(['brand' => null]);
+        $this->actingAs($this->hrod)->put(route('mpp.assignments.save', $this->batch), ['assignments' => [
+            ['scope_type' => 'HO', 'scope_name' => 'DIVISION A', 'user_ids' => [$this->hodA->id]],
+            ['scope_type' => 'STORE', 'scope_name' => 'COACH', 'user_ids' => [$this->hodB->id]],
+        ]])->assertRedirect();
+        $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertSessionHasErrors('assignments');
+        $this->assertDatabaseCount('mpp_baseline_positions', 0);
     }
 }

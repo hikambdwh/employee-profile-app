@@ -11,7 +11,7 @@
     </dl>
 </section>
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    @foreach(['Imports' => $batch->imports_count, 'Working positions' => $batch->positions_count, 'Baseline positions' => $batch->baseline_positions_count, 'Assigned divisions' => $batch->assignments_count] as $label => $count)
+    @foreach(['Imports' => $batch->imports_count, 'Working positions' => $batch->positions_count, 'Baseline positions' => $batch->baseline_positions_count, 'HOD memberships' => $batch->assignments_count] as $label => $count)
         <section class="kanmo-card p-5"><p class="text-sm text-slate-600">{{ $label }}</p><p class="mt-2 text-2xl font-bold">{{ $count }}</p></section>
     @endforeach
 </div>
@@ -53,8 +53,8 @@
         <p class="text-sm text-emerald-700">Published {{ $batch->published_at->format('d M Y H:i') }}. Baseline snapshot is locked.</p>
         <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-secondary">View HOD assignments</a>
     @elseif($batch->positions_count && in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true))
-        <p class="text-sm text-slate-600">Assign every imported division to a HOD before publishing the batch.</p>
-        <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-primary">Set HOD Division</a>
+        <p class="text-sm text-slate-600">Assign at least one HOD to each HO division and Store brand before publishing the batch.</p>
+        <a href="{{ route('mpp.assignments.index', $batch) }}" class="kanmo-btn-primary">Set HOD Assignment</a>
     @else
         <p class="text-sm text-slate-500">Confirm an Excel import before assigning HODs.</p>
     @endif

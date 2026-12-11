@@ -74,20 +74,41 @@ class Position extends Model
 
     public const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
-    // Scope data only; write operations must also check role, workflow and submission.
+    // Membership is checked by scope, never by the legacy single-owner FK.
     public function scopeForHod(Builder $query, int $userId, int $batchId): Builder
     {
-        return $query->where('batch_id', $batchId)
+        return $query->where('mpp_positions.batch_id', $batchId)
             ->whereExists(function ($assignment) use ($userId, $batchId) {
                 $assignment->selectRaw('1')->from('mpp_hod_assignments')
                     ->where('mpp_hod_assignments.batch_id', $batchId)
                     ->where('mpp_hod_assignments.user_id', $userId)
-                    ->whereColumn('mpp_hod_assignments.division', 'mpp_positions.division');
+                    ->where(function ($scope) {
+                        $scope->where(function ($ho) {
+                            $ho->where('mpp_hod_assignments.scope_type', 'HO')
+                                ->where('mpp_positions.position_type', 'HO')
+                                ->whereRaw('UPPER(TRIM(mpp_hod_assignments.division)) = UPPER(TRIM(mpp_positions.division))');
+                        })->orWhere(function ($store) {
+                            $store->where('mpp_hod_assignments.scope_type', 'STORE')
+                                ->where('mpp_positions.position_type', 'STORE')
+                                ->whereRaw('UPPER(TRIM(mpp_hod_assignments.division)) = UPPER(TRIM(mpp_positions.brand))');
+                        });
+                    });
             })
             ->whereExists(function ($role) use ($userId) {
                 $role->selectRaw('1')->from('mpp_user_roles')
                     ->where('user_id', $userId)->where('role', UserRole::HOD);
             });
+    }
+
+    public function scopeInPlanningScope(Builder $query, string $type, string $name): Builder
+    {
+        if (!in_array($type, ['HO', 'STORE'], true)) {
+            throw new \InvalidArgumentException('Invalid MPP scope type.');
+        }
+        $column = $type === 'HO' ? 'division' : 'brand';
+
+        return $query->where('position_type', $type)
+            ->whereRaw("UPPER(TRIM({$column})) = ?", [mb_strtoupper(trim($name))]);
     }
 
     public function batch(): BelongsTo

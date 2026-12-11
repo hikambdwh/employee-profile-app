@@ -14,7 +14,8 @@ class HodAssignment extends Model
     protected $fillable = [
         'batch_id',
         'user_id',
-        'division',
+        'division', // Scope name: HO division or STORE brand.
+        'scope_type',
     ];
 
     public function batch(): BelongsTo
@@ -25,6 +26,7 @@ class HodAssignment extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+    // Legacy relation only; positions are shared by all matching scope members.
     public function positions(): HasMany
     {
         return $this->hasMany(Position::class, 'hod_assignment_id');
