@@ -12,8 +12,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class WorkbookParser
 {
-    private const HO = ['HOD', 'Unique JOB CODE', 'Type', 'Cost Center', 'PnL Mapping', 'Name', 'NIP', 'Join Date', 'Division', 'Department', 'Brand', 'Job Grade', 'Reporting Manager', 'Remarks for New Position (if any)'];
-    private const STORE = ['Division', 'Brand', 'Store Code', 'Status', 'Mall', 'Current Job Holder', 'NIP', 'Join Date', 'Emp Status', 'Budgeted (title)'];
+    public const HO = ['HOD', 'Unique JOB CODE', 'Type', 'Cost Center', 'PnL Mapping', 'Name', 'NIP', 'Join Date', 'Division', 'Department', 'Brand', 'Job Grade', 'Reporting Manager', 'Remarks for New Position (if any)'];
+    public const STORE = ['Division', 'Brand', 'Store Code', 'Status', 'Mall', 'Current Job Holder', 'NIP', 'Join Date', 'Emp Status', 'Budgeted (title)'];
 
     public function parse(string $path, int $year): array
     {
@@ -100,7 +100,7 @@ class WorkbookParser
         }
     }
 
-    private function validateHeaders(Worksheet $sheet, int $row, array $headers, int $year): void
+    public function validateHeaders(Worksheet $sheet, int $row, array $headers, int $year): void
     {
         foreach ($headers as $i => $expected) {
             $actual = $this->value($sheet, $i + 1, $row);

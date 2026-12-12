@@ -273,8 +273,8 @@
 .workspace-register .mpp-sheet .register-action { right:0; text-align:center; box-shadow:-1px 0 0 var(--line); }
 .workspace-register .mpp-sheet .register-month { text-align:center; min-width:49px; padding:9px 8px; }
 .workspace-register [data-value] { display:inline-flex; justify-content:center; min-width:23px; padding:2px 4px; border-radius:4px; font-size:11px; }
-.workspace-register [data-value="1"] { color:#27714c; background:#e9f4ed; }
-.workspace-register [data-value="0"] { color:#607083; background:#edf0f4; }
+.workspace-register [data-value="1"] { color:#22945b; background:#c7edd4; }
+.workspace-register [data-value="0"] { color:#8e2323; background:#f1d2d2; }
 .workspace-register [data-value=""] { color:#9ba7b3; }
 .workspace-register .register-dots { display:inline-block; text-decoration:none; padding:0 6px; border-radius:5px; font-size:19px; line-height:1; color:#58708a; }
 .workspace-register .register-dots:hover { background:#eaf0f7; }

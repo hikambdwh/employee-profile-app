@@ -6,7 +6,7 @@
     <div tabindex="0" role="region" aria-label="Submission activity" class="overflow-x-auto">
         <table>
             <thead><tr>
-                @foreach(['Activity', 'Group', 'Performed by', 'Time', 'Positions', 'Dec HC', 'Reason'] as $label)
+                @foreach(['Activity', 'Division/brand', 'Performed by', 'Time', 'Positions', 'Dec HC', 'Reason'] as $label)
                     <th scope="col">{{ $label }}</th>
                 @endforeach
             </tr></thead>

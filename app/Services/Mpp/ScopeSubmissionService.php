@@ -129,6 +129,22 @@ class ScopeSubmissionService
         }, 3);
     }
 
+    public function submitAll(Batch $batch, int $userId, array $expected): int
+    {
+        return DB::transaction(function () use ($batch, $userId, $expected) {
+            $batch = $this->lockBatch($batch);
+            app(HodPositionService::class)->assertVisible($batch, $userId);
+            $open = $this->groups($batch, $userId)->where('locked', false);
+            abort_unless($open->isNotEmpty() && $open->count() === count($expected), 409, 'Assignments changed. Reload before submitting.');
+            foreach ($open as $group) {
+                $id = $group['assignment']->id;
+                abort_unless(isset($expected[$id]), 409, 'Assignments changed. Reload before submitting.');
+                $this->submit($batch, $userId, $id, (int) $expected[$id], null);
+            }
+            return $open->count();
+        }, 3);
+    }
+
     public function reopen(Batch $batch, int $userId, int $assignmentId, int $expectedEventId, string $reason): ScopeSubmissionEvent
     {
         return DB::transaction(function () use ($batch, $userId, $assignmentId, $expectedEventId, $reason) {

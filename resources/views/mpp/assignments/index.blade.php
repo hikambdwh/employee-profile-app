@@ -6,13 +6,13 @@
             details</a>
         <h1 class="mt-3 text-3xl font-bold">Set HOD Assignment</h1>
         <p class="mt-2 text-sm text-slate-600">{{ $batch->name }} · HO by Division, Store by Brand. Select one or more HOD
-            accounts for each group.</p>
+            accounts for each division/brand.</p>
     </div>
     @if ($errors->any())
         <div role="alert" class="rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{{ $errors->first() }}</div>
     @endif
     <div class="mpp-count-strip">
-        @foreach (['Total groups' => count($scopes), 'Assigned groups' => $covered, 'Available HOD accounts' => $users->count()] as $label => $count)
+        @foreach (['Total divisions/brands' => count($scopes), 'Assigned divisions/brands' => $covered, 'Available HOD accounts' => $users->count()] as $label => $count)
             <section class="kanmo-card p-5">
                 <p class="text-sm text-slate-500">{{ $label }}</p>
                 <p class="mt-2 text-3xl font-bold">{{ $count }}</p>
@@ -21,7 +21,7 @@
     </div>
     @if ($editable && $users->isEmpty())
         <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Grant HOD access in User Management before assigning
-            groups.</div>
+            divisions/brands.</div>
     @endif
     <form method="POST" action="{{ route('mpp.assignments.save', $batch) }}" class="space-y-5" @change="if ($event.target.type === 'checkbox') dirty = true">
         @csrf @method('PUT')
@@ -68,7 +68,7 @@
                                     <td class="p-3">{{ $scope['december'] }}</td>
                                 </tr>
                             @empty<tr>
-                                    <td colspan="5" class="p-6 text-center text-slate-500">No groups in this category.
+                                    <td colspan="5" class="p-6 text-center text-slate-500">No divisions/brands in this category.
                                     </td>
                                 </tr>
                             @endforelse
@@ -88,7 +88,7 @@
         @elseif($batch->closed_at)
             <p class="text-sm text-slate-600">This batch is closed.</p>
         @elseif($ready)
-            <p class="text-sm text-slate-600">All groups have at least one HOD. Save any changed selections before
+            <p class="text-sm text-slate-600">All divisions/brands have at least one HOD. Save any changed selections before
                 publishing. Shared HOD access does not duplicate positions.</p>
             <form method="POST" action="{{ route('mpp.batches.publish', $batch) }}" class="space-y-4">@csrf
                 <label class="flex items-start gap-3 text-sm"><input type="checkbox" name="acknowledge" value="1"

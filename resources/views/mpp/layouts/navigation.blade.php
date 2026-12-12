@@ -10,7 +10,7 @@
         if ($hod) {
             $links[] = ['home', 'HOD Workspace', route('mpp.hod.index'), request()->routeIs('mpp.hod.index')];
             if ($contextBatch && request()->routeIs('mpp.hod.*')) {
-                foreach (['positions' => ['users','My positions'], 'submission' => ['check','Group submission'], 'activity' => ['history','Activity history']] as $section => [$icon,$label]) {
+                foreach (['positions' => ['users','My positions'], 'submission' => ['check','Division/brand submission'], 'activity' => ['history','Activity history']] as $section => [$icon,$label]) {
                     $links[] = [$icon, $label, route('mpp.hod.batches.show', [$contextBatch, 'section' => $section]), request('section','positions') === $section];
                 }
             }

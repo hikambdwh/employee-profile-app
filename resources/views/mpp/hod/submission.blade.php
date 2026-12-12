@@ -1,9 +1,28 @@
 <section class="submission-groups" aria-labelledby="assigned-groups-title">
     <header>
-        <h2 id="assigned-groups-title">Group submission</h2>
+        <h2 id="assigned-groups-title">Division/brand submission</h2>
         @php($submitted = $groups->where('locked', true)->count())
-        <p>{{ $submitted }} of {{ $groups->count() }} assigned groups submitted.</p>
-        <progress class="group-progress" aria-label="Submitted groups" value="{{ $submitted }}" max="{{ max(1, $groups->count()) }}"></progress>
+        <p>{{ $submitted }} of {{ $groups->count() }} assigned divisions/brands submitted.</p>
+        <progress class="group-progress" aria-label="Submitted divisions/brands" value="{{ $submitted }}" max="{{ max(1, $groups->count()) }}"></progress>
+        @if($canSubmit && $submitted < $groups->count())
+            <div x-data>
+                <button class="kanmo-btn-primary" type="button" @click="$refs.all.showModal()">Submit all divisions/brands</button>
+                <dialog class="submission-dialog" x-ref="all" aria-labelledby="submit-all-title" @close="$el.querySelector('form').reset()">
+                    <form method="POST" action="{{ route('mpp.hod.submissions.all', $batch) }}">
+                        @csrf
+                        <h2 id="submit-all-title">Submit all {{ $groups->count() - $submitted }} open divisions/brands?</h2>
+                        @foreach($groups->where('locked', false) as $group)
+                            <input type="hidden" name="expected[{{ $group['assignment']->id }}]" value="{{ $group['event']?->id ?? 0 }}">
+                        @endforeach
+                        <label class="group-acknowledgement"><input type="checkbox" name="acknowledge" value="1" required> I confirm planning is final for all my open divisions/brands. Submission locks them for every assigned HOD.</label>
+                        <div class="group-confirm-actions">
+                            <button type="button" class="kanmo-btn-secondary" autofocus @click="$refs.all.close()">Cancel</button>
+                            <button class="kanmo-btn-primary">Submit all</button>
+                        </div>
+                    </form>
+                </dialog>
+            </div>
+        @endif
     </header>
     @forelse($groups as $group)
         @php($a = $group['assignment'])
@@ -38,10 +57,10 @@
                         @csrf
                         <input type="hidden" name="expected_event_id" value="{{ $event?->id ?? 0 }}">
                         <h2 id="confirm-group-{{ $a->id }}">Submit {{ $a->scope_type }} · {{ $a->division }}?</h2>
-                        <p>Save all edits before submitting. Other groups stay open.</p>
+                        <p>Save all edits before submitting. Other divisions/brands stay open.</p>
                         <label class="group-acknowledgement">
                             <input type="checkbox" name="acknowledge" value="1" required>
-                            <span>I confirm this group's planning is final and will be locked for every assigned HOD.</span>
+                            <span>I confirm this division/brand's planning is final and will be locked for every assigned HOD.</span>
                         </label>
                         <div class="group-confirm-actions">
                             <button type="button" class="kanmo-btn-secondary" autofocus @click="$refs.confirmation.close()">Cancel</button>
@@ -52,6 +71,6 @@
             @endif
         </article>
     @empty
-        <p>No groups assigned.</p>
+        <p>No divisions/brands assigned.</p>
     @endforelse
 </section>

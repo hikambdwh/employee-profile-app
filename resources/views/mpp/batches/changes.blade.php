@@ -17,7 +17,7 @@
 </section>
 <section class="kanmo-card space-y-4 p-5">
 <h2 class="text-lg font-semibold">Change history</h2>
-<form method="GET" class="flex flex-wrap items-end gap-3"><div><label class="kanmo-label" for="action">Action</label><select class="kanmo-select" id="action" name="action"><option value="">All actions</option>@foreach(['ADD','REPLACE','DELETE','UPDATE_MONTHLY'] as $action)<option value="{{ $action }}" @selected(($filters['action'] ?? '') === $action)>{{ $action }}</option>@endforeach</select></div><button class="kanmo-btn-secondary">Filter</button></form>
+<form method="GET" class="flex flex-wrap items-end gap-3"><div><label class="kanmo-label" for="action">Action</label><select class="kanmo-select" id="action" name="action"><option value="">All actions</option>@foreach(['ADD','REPLACE','DELETE','UPDATE_MONTHLY','UPDATE_POSITION'] as $action)<option value="{{ $action }}" @selected(($filters['action'] ?? '') === $action)>{{ $action }}</option>@endforeach</select></div><button class="kanmo-btn-secondary">Filter</button></form>
 @forelse($logs as $log)
 <details class="rounded-lg border border-stone-200 p-3">
 <summary class="cursor-pointer font-semibold">{{ $log->action }} · {{ $log->actor?->name ?? 'Unknown' }} · {{ $log->created_at?->format('d M Y H:i:s') }}</summary>

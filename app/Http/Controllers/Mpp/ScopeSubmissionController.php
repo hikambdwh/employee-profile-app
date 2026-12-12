@@ -34,6 +34,18 @@ class ScopeSubmissionController extends Controller
             ->with('success', $event->scope_name.' submitted. All HODs sharing this group now have read-only access.');
     }
 
+    public function submitAll(Request $request, Batch $batch, ScopeSubmissionService $service)
+    {
+        $data = $request->validate([
+            'expected' => ['required', 'array'],
+            'expected.*' => ['required', 'integer', 'min:0'],
+            'acknowledge' => ['accepted'],
+        ]);
+        $count = $service->submitAll($batch, $request->user()->id, $data['expected']);
+        return redirect()->route('mpp.hod.batches.show', [$batch, 'section' => 'submission'])
+            ->with('success', "$count divisions/brands submitted.");
+    }
+
     public function reopen(Request $request, Batch $batch, int $assignment, ScopeSubmissionService $service)
     {
         $data = $request->validate([

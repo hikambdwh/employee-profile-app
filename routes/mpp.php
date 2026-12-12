@@ -53,11 +53,17 @@ Route::prefix('mpp')->name('mpp.')
         Route::get('/hod/batches/{batch}', [HodDashboardController::class, 'show'])
             ->middleware('can:access-mpp-hod')->name('hod.batches.show');
 
+        Route::post('/hod/batches/{batch}/submissions/all', [ScopeSubmissionController::class, 'submitAll'])
+            ->middleware('can:access-mpp-hod')->name('hod.submissions.all');
+
         Route::post('/hod/batches/{batch}/submissions/{assignment}', [ScopeSubmissionController::class, 'submit'])
             ->middleware('can:access-mpp-hod')->whereNumber('assignment')->name('hod.submissions.submit');
 
         Route::prefix('hod/batches/{batch}/positions')->name('hod.positions.')
             ->middleware('can:access-mpp-hod')->group(function () {
+                Route::get('/workbook', [HodPositionController::class, 'download'])->name('download');
+                Route::post('/workbook', [HodPositionController::class, 'upload'])->name('upload');
+                Route::patch('/{position}', [HodPositionController::class, 'updateCells'])->whereNumber('position')->name('cells');
                 Route::get('/create', [HodPositionController::class, 'create'])->name('create');
                 Route::post('/', [HodPositionController::class, 'store'])->name('store');
                 Route::get('/{position}/edit', [HodPositionController::class, 'edit'])->whereNumber('position')->name('edit');

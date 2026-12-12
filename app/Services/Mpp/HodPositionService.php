@@ -10,6 +10,7 @@ use App\Models\Mpp\Submission;
 use App\Models\Mpp\UserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class HodPositionService
@@ -157,6 +158,65 @@ class HodPositionService
         }, 3);
     }
 
+    private function planningChanges(Batch $batch, int $userId, Position $position, array $cells): array
+    {
+        $type = $position->position_type;
+        $allowed = array_merge(PlanningWorkbook::FIELDS[$type], Position::MONTHS, ['remarks', 'job_title']);
+        $limits = ['hod_name' => 150, 'job_code' => 100, 'employment_type' => 50, 'cost_center' => 150,
+            'pnl_mapping' => 100, 'employee_name' => 200, 'employee_id' => 20, 'division' => 150,
+            'department' => 150, 'brand' => 150, 'job_grade' => 100, 'reporting_manager' => 200,
+            'remarks' => 12000, 'store_code' => 100, 'store_status' => 50, 'mall' => 200,
+            'employee_status' => 50, 'job_title' => 150];
+        $changes = [];
+        foreach ($cells as $field => $value) {
+            if (!in_array($field, $allowed, true)) {
+                throw ValidationException::withMessages(['cells' => 'Unknown position field.']);
+            }
+            $rule = match (true) {
+                in_array($field, Position::MONTHS, true) => ['nullable', 'in:Y,N'],
+                $field === 'join_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1900-01-01'],
+                default => [in_array($field, ['employee_name','division','job_code','store_code'], true) ? 'required' : 'nullable',
+                    'string', 'max:'.$limits[$field]],
+            };
+            Validator::make([$field => $value], [$field => $rule])->validate();
+            $changes[$field] = in_array($field, Position::MONTHS, true)
+                ? match ($value) { 'Y' => true, 'N' => false, default => null } : $value;
+        }
+        $scope = $type === 'HO' ? 'division' : 'brand';
+        if (array_key_exists($scope, $changes)) {
+            $name = mb_strtoupper(trim((string) $changes[$scope]));
+            $assigned = $batch->assignments()->where('user_id', $userId)->where('scope_type', $type)
+                ->whereRaw('UPPER(TRIM(division)) = ?', [$name])->exists();
+            abort_unless($assigned, 403, 'Choose an assigned division/brand.');
+            $this->ensureSharedScopeOpen($batch, $type, $name);
+            $changes[$scope] = $name;
+        }
+        if (isset($changes['job_code']) && $changes['job_code'] !== $position->job_code
+            && $batch->positions()->where('position_type', 'HO')->where('id', '!=', $position->id)
+                ->whereRaw('UPPER(TRIM(job_code)) = ?', [mb_strtoupper(trim($changes['job_code']))])->exists()) {
+            throw ValidationException::withMessages(['job_code' => 'This job code already exists.']);
+        }
+        if (array_intersect(['employee_name','employment_type','employee_id','join_date'], array_keys($changes))) {
+            $name = $changes['employee_name'] ?? $position->employee_name;
+            $vacant = strcasecmp($name, 'VACANT') === 0;
+            if (isset($changes['employment_type'])) {
+                $vacantType = strcasecmp($changes['employment_type'], 'Vacant') === 0;
+                if ($vacantType !== $vacant) {
+                    throw ValidationException::withMessages(['employment_type' => 'Set the job holder name to VACANT or enter the new holder name first.']);
+                }
+            }
+            $identity = $this->identity(array_merge([
+                'employee_name' => $name, 'employee_id' => $position->employee_id,
+                'join_date' => $position->join_date?->format('Y-m-d'),
+            ], $changes, ['holder_status' => $vacant ? 'vacant' : 'filled']));
+            $changes = array_merge($changes, $identity);
+            if ($type === 'HO' && $vacant !== $position->is_vacant) {
+                $changes['employment_type'] = $vacant ? 'Vacant' : 'Existing';
+            }
+        }
+        return $changes;
+    }
+
     public function change(Batch $batch, int $userId, int $id, array $data, string $action): bool
     {
         return DB::transaction(function () use ($batch, $userId, $id, $data, $action) {
@@ -168,6 +228,8 @@ class HodPositionService
                 if ($position->position_type === 'HO' && $position->is_vacant !== $changes['is_vacant']) {
                     $changes['employment_type'] = $changes['is_vacant'] ? 'Vacant' : 'Existing';
                 }
+            } elseif ($action === 'UPDATE_POSITION') {
+                $changes = $this->planningChanges($batch, $userId, $position, $data['cells']);
             } elseif ($action === 'UPDATE_MONTHLY') {
                 $changes = $this->months($data);
             } else {

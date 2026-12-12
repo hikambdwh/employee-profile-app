@@ -7,7 +7,10 @@ use App\Models\Mpp\Batch;
 use App\Models\Mpp\Position;
 use App\Services\Mpp\HodPositionService;
 use App\Services\Mpp\ScopeSubmissionService;
+use App\Services\Mpp\PlanningWorkbook;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class HodPositionController extends Controller
 {
@@ -95,6 +98,38 @@ class HodPositionController extends Controller
         ]));
         $changed = $service->change($batch, $request->user()->id, $position, $data, 'UPDATE_MONTHLY');
         return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only(['assignment', 'type', 'division', 'page']))->with('success', $changed ? 'Monthly planning updated.' : 'No changes made.');
+    }
+
+    public function updateCells(Request $request, Batch $batch, int $position, HodPositionService $service)
+    {
+        $data = $request->validate(['revision' => ['required', 'string', 'size:64'], 'cells' => ['required', 'array', 'size:1']]);
+        $service->change($batch, $request->user()->id, $position, $data, 'UPDATE_POSITION');
+        return response()->noContent();
+    }
+
+    public function download(Request $request, Batch $batch, PlanningWorkbook $workbook)
+    {
+        $book = $workbook->export($batch, $request->user()->id);
+        return response()->streamDownload(function () use ($book) {
+            try {
+                (new Xlsx($book))->save('php://output');
+            } finally {
+                $book->disconnectWorksheets();
+            }
+        }, "MPP-{$batch->year}-planning.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
+    public function upload(Request $request, Batch $batch, PlanningWorkbook $workbook)
+    {
+        $request->validate(['workbook' => ['required', 'file', 'mimes:xlsx', 'max:20480']]);
+        try {
+            $count = $workbook->import($request->file('workbook')->getRealPath(), $batch, $request->user()->id);
+        } catch (\DomainException $e) {
+            throw ValidationException::withMessages(['workbook' => $e->getMessage()]);
+        } catch (\PhpOffice\PhpSpreadsheet\Exception | \Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            throw ValidationException::withMessages(['workbook' => 'Unable to apply this workbook. Download a fresh copy and retry.']);
+        }
+        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only('type', 'assignment'))->with('success', "$count planning positions updated.");
     }
 
     public function destroy(Request $request, Batch $batch, int $position, HodPositionService $service)

@@ -12,7 +12,7 @@ class ChangeLogController extends Controller
     public function index(Request $request, Batch $batch)
     {
         abort_unless($batch->published_at, 404);
-        $filters = $request->validate(['action' => ['nullable', 'in:ADD,REPLACE,DELETE,UPDATE_MONTHLY']]);
+        $filters = $request->validate(['action' => ['nullable', 'in:ADD,REPLACE,DELETE,UPDATE_MONTHLY,UPDATE_POSITION']]);
         $query = $batch->changeLogs()->with('actor:id,name');
         if (!empty($filters['action'])) {
             $query->where('action', $filters['action']);
