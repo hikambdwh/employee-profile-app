@@ -7,6 +7,7 @@ use App\Models\Mpp\Batch;
 use App\Models\Mpp\Position;
 use App\Services\Mpp\HodPositionService;
 use App\Services\Mpp\ScopeSubmissionService;
+use App\Services\Mpp\PositionRegister;
 use Illuminate\Http\Request;
 
 class HodDashboardController extends Controller
@@ -38,7 +39,6 @@ class HodDashboardController extends Controller
         ]);
         $assignments = $batch->assignments()->where('user_id', $userId)->orderBy('scope_type')->orderBy('division')->get();
         $query = Position::query()->forHod($userId, $batch->id);
-        if (!empty($filters['type'])) $query->where('position_type', $filters['type']);
         if (!empty($filters['assignment'])) {
             $assignment = $assignments->firstWhere('id', (int) $filters['assignment']);
             abort_unless($assignment, 404);
@@ -51,7 +51,7 @@ class HodDashboardController extends Controller
             $query->inPlanningScope('HO', $assignment->division);
         }
         $stats = (clone $query)->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_vacant = 1 THEN 1 ELSE 0 END) as vacant, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->toBase()->first();
-        $positions = $query->orderBy('id')->paginate(50)->withQueryString();
+        $register = PositionRegister::read($query, $request, $assignment->scope_type ?? null);
         $canEdit = $service->canEdit($batch, $userId);
         $groups = app(ScopeSubmissionService::class)->groups($batch, $userId);
         $openKeys = $groups->reject(fn ($group) => $group['locked'])->keys();
@@ -59,7 +59,19 @@ class HodDashboardController extends Controller
             ScopeSubmissionService::key($assignments->firstWhere('id', (int) $filters['assignment'])->scope_type,
                 $assignments->firstWhere('id', (int) $filters['assignment'])->division)));
         $canSubmit = !$batch->closed_at;
+        $section = $request->validate(['section' => ['nullable', 'in:positions,submission,activity']])['section'] ?? 'positions';
+        $events = null;
+        if ($section === 'activity') {
+            $events = \App\Models\Mpp\ScopeSubmissionEvent::where('batch_id', $batch->id)
+                ->whereExists(function ($membership) use ($userId) {
+                    $membership->selectRaw('1')->from('mpp_hod_assignments as a')
+                        ->whereColumn('a.batch_id', 'mpp_scope_submission_events.batch_id')
+                        ->whereColumn('a.scope_type', 'mpp_scope_submission_events.scope_type')
+                        ->whereRaw('UPPER(TRIM(a.division)) = UPPER(TRIM(mpp_scope_submission_events.scope_name))')
+                        ->where('a.user_id', $userId);
+                })->with('actor:id,name')->latest('id')->paginate(25)->withQueryString();
+        }
 
-        return view('mpp.hod.positions', compact('batch', 'positions', 'assignments', 'filters', 'stats', 'canEdit', 'groups', 'openKeys', 'canAdd', 'canSubmit'));
+        return view('mpp.hod.positions', $register + compact('batch', 'assignments', 'filters', 'stats', 'canEdit', 'groups', 'openKeys', 'canAdd', 'canSubmit', 'section', 'events'));
     }
 }

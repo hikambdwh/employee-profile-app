@@ -5,6 +5,10 @@
 @endsection
 @section('content')
 @if($errors->any())<div role="alert" class="rounded-xl bg-rose-50 p-4 text-rose-800">{{ $errors->first() }}</div>@endif
+<nav class="mpp-tabs" aria-label="Submission views"><a href="{{ request()->url() }}" @if(request('section') !== 'activity') aria-current="page" @endif>Group status</a><a href="{{ request()->url() }}?section=activity" @if(request('section') === 'activity') aria-current="page" @endif>Activity history</a></nav>
+@if(request('section') === 'activity')
+    @include('mpp.partials.submission-history')
+@else
 @php($completed = $groups->filter(fn ($g) => $g['locked'])->count())
 <div class="mpp-count-strip">
 @foreach(['Total groups' => $groups->count(), 'Submitted' => $completed, 'Outstanding' => $groups->count() - $completed] as $label => $count)
@@ -29,14 +33,5 @@
 @endforeach
 </tbody></table></div>
 </section>
-<section class="kanmo-card space-y-4 p-5">
-<h2 class="text-lg font-semibold">Submission activity log</h2>
-<p class="text-sm text-slate-500">Each submit and reopen is retained, including earlier submissions.</p>
-<div tabindex="0" role="region" aria-label="Submission activity" class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b"><th class="p-3">Time</th><th class="p-3">Group</th><th class="p-3">Activity</th><th class="p-3">Performed by</th><th class="p-3">Positions</th><th class="p-3">Dec HC</th><th class="p-3">Reason</th></tr></thead><tbody>
-@forelse($events as $event)
-<tr class="border-b"><td class="p-3">{{ $event->created_at?->format('d M Y H:i:s') }}</td><td class="p-3">{{ $event->scope_type }} · {{ $event->scope_name }}</td><td class="p-3">{{ $event->action }}</td><td class="p-3">{{ $event->actor?->name ?? 'Unknown' }}</td><td class="p-3">{{ $event->position_count }}</td><td class="p-3">{{ $event->december_headcount }}</td><td class="p-3 whitespace-pre-wrap">{{ $event->reason ?? '—' }}</td></tr>
-@empty<tr><td colspan="7" class="p-5 text-center text-slate-500">No submission activity yet.</td></tr>@endforelse
-</tbody></table></div>
-{{ $events->links() }}
-</section>
+@endif
 @endsection

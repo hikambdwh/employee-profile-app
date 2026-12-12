@@ -16,7 +16,7 @@ class ScopeSubmissionController extends Controller
         abort_unless($batch->published_at, 404);
         $groups = $service->groups($batch);
         $events = ScopeSubmissionEvent::where('batch_id', $batch->id)->with('actor:id,name')
-            ->latest('id')->paginate(25);
+            ->latest('id')->paginate(25)->withQueryString();
         $canReopen = $batch->status === Batch::HOD_UPDATE && !$batch->closed_at;
         return view('mpp.batches.submissions', compact('batch', 'groups', 'events', 'canReopen'));
     }
@@ -30,7 +30,7 @@ class ScopeSubmissionController extends Controller
             'reason' => ['nullable', 'string', 'max:2000'],
         ]);
         $event = $service->submit($batch, $request->user()->id, $assignment, (int) $data['expected_event_id'], $data['reason'] ?? null);
-        return redirect()->route('mpp.hod.batches.show', [$batch, 'assignment' => $assignment])
+        return redirect()->route('mpp.hod.batches.show', [$batch, 'assignment' => $assignment, 'section' => 'submission'])
             ->with('success', $event->scope_name.' submitted. All HODs sharing this group now have read-only access.');
     }
 

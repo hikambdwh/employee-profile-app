@@ -8,6 +8,7 @@ use App\Models\Mpp\MppImport;
 use App\Models\Mpp\Position;
 use App\Services\Mpp\WorkbookParser;
 use DomainException;
+use App\Services\Mpp\PositionRegister;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -109,10 +110,9 @@ class ImportController extends Controller
     {
         $filters = $request->validate(['type' => ['nullable', 'in:HO,STORE'], 'division' => ['nullable', 'string', 'max:150']]);
         $query = $batch->positions();
-        if (!empty($filters['type'])) $query->where('position_type', $filters['type']);
         if (!empty($filters['division'])) $query->where('division', $filters['division']);
-        $positions = $query->orderBy('id')->paginate(50)->withQueryString();
+        $register = PositionRegister::read($query->getQuery(), $request);
         $divisions = $batch->positions()->distinct()->orderBy('division')->pluck('division');
-        return view('mpp.imports.positions', compact('batch', 'positions', 'divisions', 'filters'));
+        return view('mpp.imports.positions', $register + compact('batch', 'divisions', 'filters'));
     }
 }

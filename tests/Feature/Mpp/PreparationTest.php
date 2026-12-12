@@ -107,7 +107,9 @@ class PreparationTest extends TestCase
         $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertStatus(409);
         $this->put(route('mpp.assignments.save', $this->batch), $payload)->assertStatus(409);
         $this->actingAs($this->hodA)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()
-            ->assertSee('HO Employee')->assertSee('Store Employee A')->assertSee('VACANT')->assertDontSee('Store Employee B');
+            ->assertSee('HO Employee')->assertDontSee('Store Employee A')->assertDontSee('Store Employee B');
+        $this->get(route('mpp.hod.batches.show', [$this->batch, 'type' => 'STORE']))->assertOk()
+            ->assertSee('Store Employee A')->assertSee('VACANT')->assertDontSee('HO Employee')->assertDontSee('Store Employee B');
         $this->actingAs($this->hodB)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()
             ->assertSee('Store Employee A')->assertSee('VACANT')->assertDontSee('HO Employee')->assertDontSee('Store Employee B');
         $other = HodAssignment::where('user_id', $this->hodC->id)->firstOrFail();

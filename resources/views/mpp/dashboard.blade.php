@@ -10,12 +10,9 @@
     </div>
 @endsection
 @section('content')
-    <div class="mpp-count-strip">
+    <div class="workspace-summary">
         @foreach ($stats as $label => $value)
-            <section class="kanmo-card p-5">
-                <p class="text-sm text-slate-600">{{ $label }}</p>
-                <p class="mt-2 text-3xl font-bold tabular-nums">{{ number_format($value) }}</p>
-            </section>
+            <div><span>{{ $label }}</span><strong>{{ number_format($value) }}</strong></div>
         @endforeach
     </div>
     <section class="kanmo-card p-5">

@@ -1,10 +1,23 @@
-<a class="mpp-brand" href="{{ route('mpp.dashboard') }}"><img src="{{ asset('img/kanmo-logo.jpeg') }}" alt="Kanmo Group" width="32" height="32"><strong>Manpower Planning</strong></a>
+<a class="mpp-brand" aria-label="Kanmo Group Manpower Planning" href="{{ route('mpp.dashboard') }}"><img src="{{ asset('img/kanmo-logo.jpeg') }}" alt="" width="32" height="32"><span><strong>Kanmo Group</strong><small>Manpower Planning</small></span></a>
 <nav aria-label="MPP navigation" class="mpp-nav">
-    @if($hrod)
-        <a href="{{ route('mpp.dashboard') }}" @if(request()->routeIs('mpp.dashboard')) aria-current="page" @endif>Dashboard</a>
-        <a href="{{ route('mpp.batches.index') }}" @if(request()->routeIs('mpp.batches.*','mpp.imports.*','mpp.assignments.*','mpp.positions.*')) aria-current="page" @endif>Batch Management</a>
-        <a href="{{ route('mpp.users.index') }}" @if(request()->routeIs('mpp.users.*')) aria-current="page" @endif>User Management</a>
-    @endif
-    @if($hod)<a href="{{ route('mpp.hod.index') }}" @if(request()->routeIs('mpp.hod.*')) aria-current="page" @endif>HOD Workspace</a>@endif
-    <a class="mpp-portal-link" href="{{ route('home') }}">Application Portal <span aria-hidden="true">↗</span></a>
+    @php
+        $links = [];
+        if ($hrod) {
+            $links[] = ['home', 'Dashboard', route('mpp.dashboard'), request()->routeIs('mpp.dashboard')];
+            $links[] = ['check', 'Batch Management', route('mpp.batches.index'), request()->routeIs('mpp.batches.*','mpp.imports.*','mpp.positions.*','mpp.assignments.*')];
+            $links[] = ['users', 'User Management', route('mpp.users.index'), request()->routeIs('mpp.users.*')];
+        }
+        if ($hod) {
+            $links[] = ['home', 'HOD Workspace', route('mpp.hod.index'), request()->routeIs('mpp.hod.index')];
+            if ($contextBatch && request()->routeIs('mpp.hod.*')) {
+                foreach (['positions' => ['users','My positions'], 'submission' => ['check','Group submission'], 'activity' => ['history','Activity history']] as $section => [$icon,$label]) {
+                    $links[] = [$icon, $label, route('mpp.hod.batches.show', [$contextBatch, 'section' => $section]), request('section','positions') === $section];
+                }
+            }
+        }
+        $links[] = ['portal', 'Application Portal', route('home'), false];
+    @endphp
+    @foreach($links as [$icon,$label,$url,$current])
+        <a href="{{ $url }}" title="{{ $label }}" aria-label="{{ $label }}" @if($current) aria-current="page" @endif><svg class="mpp-icon" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span>{{ $label }}</span></a>
+    @endforeach
 </nav>

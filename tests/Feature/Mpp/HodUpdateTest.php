@@ -63,6 +63,17 @@ class HodUpdateTest extends TestCase
             ->assertViewHas('baseline', fn ($baseline) => (int) $baseline->december === 1);
     }
 
+    public function test_activity_is_limited_to_current_memberships(): void
+    {
+        $this->actingAs($this->a)->post(route('mpp.hod.submissions.submit', [$this->batch, $this->assignment]),
+            ['expected_event_id' => 0, 'acknowledge' => 1])->assertRedirect();
+        $url = route('mpp.hod.batches.show', [$this->batch, 'section' => 'activity']);
+        $this->actingAs($this->b)->get($url)->assertOk()
+            ->assertViewHas('events', fn ($events) => $events->total() === 1 && $events->first()->scope_name === 'COACH');
+        $this->actingAs($this->other)->get($url)->assertOk()
+            ->assertViewHas('events', fn ($events) => $events->total() === 0);
+    }
+
     private function account(string $role): User
     {
         $user = User::factory()->create(['role' => 'admin', 'employee_id' => fake()->unique()->numerify('########')]);
@@ -144,7 +155,7 @@ class HodUpdateTest extends TestCase
         $this->assertDatabaseHas('mpp_scope_submission_events', ['scope_type' => 'STORE', 'scope_name' => 'COACH', 'action' => 'SUBMITTED', 'performed_by' => $this->a->id, 'position_count' => 1, 'december_headcount' => 1]);
         $this->assertDatabaseHas('mpp_submissions', ['user_id' => $this->a->id, 'status' => Submission::IN_PROGRESS]);
         $this->assertDatabaseHas('mpp_submissions', ['user_id' => $this->b->id, 'status' => Submission::SUBMITTED]);
-        $this->actingAs($this->b)->get(route('mpp.hod.batches.show', $this->batch))->assertOk()->assertSee('SUBMITTED')->assertSee($this->a->name);
+        $this->actingAs($this->b)->get(route('mpp.hod.batches.show', [$this->batch, 'section' => 'submission']))->assertOk()->assertSee('SUBMITTED')->assertSee($this->a->name);
         $this->put(route('mpp.hod.positions.monthly', [$this->batch, $this->position]), $this->months('N') + ['revision' => $this->revision()])->assertStatus(409);
         $this->actingAs($this->a)->delete(route('mpp.hod.positions.destroy', [$this->batch, $this->position]), ['revision' => $this->revision(), 'reason' => 'Test', 'acknowledge' => 1])->assertStatus(409);
         $this->post($submit, ['expected_event_id' => 0, 'acknowledge' => 1])->assertStatus(409);

@@ -1,4 +1,4 @@
-@extends('mpp.layouts.app')
+@extends(request()->boolean('panel') ? 'mpp.layouts.drawer' : 'mpp.layouts.app')
 @section('title', 'Manage position')
 @section('register-heading')
 <div><a class="text-sm font-semibold text-kanmo-700" href="{{ route('mpp.hod.batches.show', [$batch] + request()->only(['assignment', 'type', 'division', 'page'])) }}">&larr; My assigned positions</a><h1 class="mt-3 text-3xl font-bold">Manage position</h1><p class="mt-2 text-sm text-slate-600">{{ $batch->name }} · {{ $position->position_type }} · {{ $position->position_type === 'HO' ? $position->division : $position->brand }}</p></div>
