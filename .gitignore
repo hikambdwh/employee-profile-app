@@ -19,3 +19,4 @@ yarn-error.log
 /.vscode
 *.zip
 /storage/framework/lsp-*.php
+/docs/
