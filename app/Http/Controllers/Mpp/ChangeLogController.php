@@ -22,8 +22,8 @@ class ChangeLogController extends Controller
         foreach (Position::MONTHS as $month) {
             $select .= ", SUM(CASE WHEN {$month} = 1 THEN 1 ELSE 0 END) as {$month}";
         }
-        $baseline = $batch->baselinePositions()->selectRaw($select)->first();
-        $working = $batch->positions()->selectRaw($select)->first();
+        $baseline = $batch->baselinePositions()->selectRaw($select)->toBase()->first();
+        $working = $batch->positions()->selectRaw($select)->toBase()->first();
 
         return view('mpp.batches.changes', compact('batch', 'logs', 'filters', 'baseline', 'working'));
     }

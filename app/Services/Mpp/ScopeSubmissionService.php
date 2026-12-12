@@ -80,7 +80,7 @@ class ScopeSubmissionService
         $type = $assignment->scope_type;
         $name = mb_strtoupper(trim($assignment->division));
         $counts = $batch->positions()->inPlanningScope($type, $name)
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->first();
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->toBase()->first();
 
         return ScopeSubmissionEvent::create([
             'batch_id' => $batch->id, 'scope_type' => $type, 'scope_name' => $name,

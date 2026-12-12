@@ -5,8 +5,13 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-B0q5woB3.css",
+    "file": "assets/app-HBkpA7Fa.css",
     "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/mpp.css": {
+    "file": "assets/mpp-390CqgJI.css",
+    "src": "resources/css/mpp.css",
     "isEntry": true
   },
   "resources/js/admin.js": {

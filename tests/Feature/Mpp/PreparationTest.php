@@ -71,6 +71,7 @@ class PreparationTest extends TestCase
         $this->post(route('mpp.batches.publish', $this->batch), ['acknowledge' => 1])->assertSessionHasErrors('assignments');
         $this->assertDatabaseCount('mpp_baseline_positions', 0);
         $this->assertSame(Batch::HROD_PREPARATION, $this->batch->fresh()->status);
+        $this->get(route('mpp.dashboard'))->assertSeeInOrder(['data-state="active"', 'data-state="upcoming"'], false);
     }
 
     public function test_non_hod_and_fake_scope_are_rejected(): void
@@ -93,6 +94,7 @@ class PreparationTest extends TestCase
         $this->assertDatabaseCount('mpp_positions', 4);
         $this->assertDatabaseCount('mpp_baseline_positions', 4);
         $this->assertDatabaseCount('mpp_submissions', 3);
+        $this->get(route('mpp.dashboard'))->assertSeeInOrder(['data-state="completed"', 'data-state="active"'], false);
         $this->assertSame(Batch::HOD_UPDATE, $this->batch->fresh()->status);
         foreach ($this->batch->positions as $p) {
             $this->assertNotNull($p->baseline_position_id);

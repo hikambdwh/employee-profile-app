@@ -1,15 +1,16 @@
 @extends('mpp.layouts.app')
 @section('title', 'HROD Dashboard')
-@section('content')
+@section('register-heading')
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-kanmo-700">HROD Preparation</p>
             <h1 class="mt-1 text-3xl font-bold">MPP Dashboard</h1>
             <p class="mt-2 text-sm text-slate-600">Manage annual manpower planning batches.</p>
         </div>
         <a href="{{ route('mpp.batches.create') }}" class="kanmo-btn-primary">+ Open Batch</a>
     </div>
-    <div class="grid gap-4 sm:grid-cols-3">
+@endsection
+@section('content')
+    <div class="mpp-count-strip">
         @foreach ($stats as $label => $value)
             <section class="kanmo-card p-5">
                 <p class="text-sm text-slate-600">{{ $label }}</p>

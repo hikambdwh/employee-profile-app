@@ -22,7 +22,7 @@
             </div>
         </dl>
     </section>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mpp-count-strip">
         @foreach (['Imports' => $batch->imports_count, 'Working positions' => $batch->positions_count, 'Baseline positions' => $batch->baseline_positions_count, 'HOD memberships' => $batch->assignments_count] as $label => $count)
             <section class="kanmo-card p-5">
                 <p class="text-sm text-slate-600">{{ $label }}</p>
@@ -35,15 +35,15 @@
         @if ($errors->any())
             <div role="alert" class="rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{{ $errors->first() }}</div>
         @endif
-        @if (in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true) && !$batch->published_at && !$batch->positions_count)
-            <form method="POST" enctype="multipart/form-data" action="{{ route('mpp.imports.store', $batch) }}"
+        @if (in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true) && !$batch->published_at && !$batch->closed_at && !$batch->positions_count)
+            <form method="POST" x-data="{ uploading: false }" @submit="uploading = true" enctype="multipart/form-data" action="{{ route('mpp.imports.store', $batch) }}"
                 class="space-y-4">
                 @csrf
                 <label class="kanmo-label" for="workbook">MPP template (.xlsx)</label>
                 <input class="kanmo-input" type="file" name="workbook" id="workbook" accept=".xlsx" required>
                 <p class="text-xs text-slate-500">Required sheets: HO-MPP and STORE DETAILS-MPP. Max 20 MB. Upload validates
                     the file before saving positions.</p>
-                <button class="kanmo-btn-primary" type="submit">Upload &amp; validate</button>
+                <button class="kanmo-btn-primary" type="submit" :disabled="uploading"><span x-show="!uploading">Upload &amp; validate</span><span x-cloak x-show="uploading" role="status">Uploading and validating&hellip;</span></button>
             </form>
         @else
             <p class="text-sm text-slate-600">A new import is not available for this batch. Existing working positions are

@@ -46,6 +46,23 @@ class HodUpdateTest extends TestCase
         $this->position = Position::create($data + ['created_by' => $this->hrod->id, 'baseline_position_id' => $baseline->id]);
     }
 
+    public function test_monthly_summaries_and_submission_count_every_planned_position(): void
+    {
+        $additional = $this->position->replicate(['baseline_position_id']);
+        $additional->position_key = (string) Str::uuid();
+        $additional->save();
+
+        $this->actingAs($this->a)->get(route('mpp.hod.batches.show', $this->batch))
+            ->assertOk()->assertViewHas('stats', fn ($stats) => (int) $stats->december === 2);
+        $this->post(route('mpp.hod.submissions.submit', [$this->batch, $this->assignment]),
+            ['expected_event_id' => 0, 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('mpp_scope_submission_events', ['batch_id' => $this->batch->id, 'december_headcount' => 2]);
+
+        $this->actingAs($this->hrod)->get(route('mpp.batches.changes', $this->batch))
+            ->assertOk()->assertViewHas('working', fn ($working) => (int) $working->december === 2)
+            ->assertViewHas('baseline', fn ($baseline) => (int) $baseline->december === 1);
+    }
+
     private function account(string $role): User
     {
         $user = User::factory()->create(['role' => 'admin', 'employee_id' => fake()->unique()->numerify('########')]);

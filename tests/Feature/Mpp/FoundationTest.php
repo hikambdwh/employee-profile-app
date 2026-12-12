@@ -69,7 +69,12 @@ class FoundationTest extends TestCase
             HodAssignment::create(['batch_id' => $batch->id, 'user_id' => $user->id, 'division' => 'Division A']);
         }
         $this->actingAs($hod)->get('/mpp/hod')->assertOk()
-            ->assertSee('Assigned plan')->assertDontSee('Other division plan')->assertDontSee('Unpublished plan');
+            ->assertViewHas('batches', fn ($list) => $list->pluck('id')->all() === [$published->id])
+            ->assertSee('Assigned plan')->assertSee('Other division plan')->assertSee('Unpublished plan')
+            ->assertDontSee(route('mpp.hod.batches.show', $hidden))
+            ->assertDontSee(route('mpp.hod.batches.show', $draft));
+        $this->get(route('mpp.hod.batches.show', $hidden))->assertNotFound();
+        $this->get(route('mpp.hod.batches.show', $draft))->assertNotFound();
     }
 
     public function test_mpp_office_network_is_enforced(): void

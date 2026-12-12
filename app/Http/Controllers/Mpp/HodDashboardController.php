@@ -50,7 +50,7 @@ class HodDashboardController extends Controller
             abort_unless($assignment, 404);
             $query->inPlanningScope('HO', $assignment->division);
         }
-        $stats = (clone $query)->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_vacant = 1 THEN 1 ELSE 0 END) as vacant, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->first();
+        $stats = (clone $query)->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_vacant = 1 THEN 1 ELSE 0 END) as vacant, SUM(CASE WHEN december = 1 THEN 1 ELSE 0 END) as december')->toBase()->first();
         $positions = $query->orderBy('id')->paginate(50)->withQueryString();
         $canEdit = $service->canEdit($batch, $userId);
         $groups = app(ScopeSubmissionService::class)->groups($batch, $userId);

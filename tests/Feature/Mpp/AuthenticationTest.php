@@ -45,6 +45,17 @@ class AuthenticationTest extends TestCase
         $this->get('/mpp/login')->assertOk()->assertSee('Log in to MPP');
     }
 
+    public function test_mpp_guest_form_is_isolated_and_only_exposes_public_captcha_configuration(): void
+    {
+        config(['services.recaptcha.enabled' => true, 'services.recaptcha.site_key' => 'mpp-public-key',
+            'services.recaptcha.secret_key' => 'mpp-private-secret']);
+        $this->get(route('mpp.login'))->assertOk()->assertViewIs('mpp.auth.login')
+            ->assertSee('mpp-guest-form')->assertSee(route('mpp.login.store'))
+            ->assertSee('name="employee_id"', false)->assertSee('name="g-recaptcha-response"', false)
+            ->assertSee('mpp-public-key')->assertDontSee('mpp-private-secret');
+        $this->get(route('login'))->assertOk()->assertDontSee('mpp-guest-form');
+    }
+
     public function test_hrod_can_login_to_mpp(): void
     {
         $user = $this->account(UserRole::HROD);

@@ -98,7 +98,7 @@
     @endif
     @if (
         $upload->status === 'VALIDATED' &&
-            !$batch->published_at &&
+            !$batch->published_at && !$batch->closed_at &&
             !$batch->positions()->exists() &&
             in_array($batch->status, ['DRAFT', 'HROD_PREPARATION'], true))
         <form method="POST" action="{{ route('mpp.imports.confirm', [$batch, $upload]) }}"

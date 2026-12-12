@@ -1,7 +1,9 @@
 @extends('mpp.layouts.app')
 @section('title', 'Add position')
-@section('content')
+@section('register-heading')
 <div><a class="text-sm font-semibold text-kanmo-700" href="{{ route('mpp.hod.batches.show', $batch) }}">&larr; My assigned positions</a><h1 class="mt-3 text-3xl font-bold">Add Employee / VACANT</h1><p class="mt-2 text-sm text-slate-600">{{ $batch->name }}</p></div>
+@endsection
+@section('content')
 @if($errors->any())<div role="alert" class="rounded-xl bg-rose-50 p-4 text-rose-800"><ul class="list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form method="GET" action="{{ route('mpp.hod.positions.create', $batch) }}" class="kanmo-card flex flex-wrap items-end gap-3 p-5">
     <div class="min-w-0 flex-1"><label class="kanmo-label" for="assignment">Assigned group</label><select class="kanmo-select" name="assignment" id="assignment" required><option value="">Select group</option>

@@ -1,55 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'MPP') | Kanmo HR</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/mpp.css', 'resources/js/app.js'])
 </head>
-
-<body class="kanmo-page">
-    <div class="min-h-screen lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside class="border-b border-stone-200 bg-white px-5 py-6 lg:border-b-0 lg:border-r">
-            <a href="{{ route('mpp.dashboard') }}" class="block">
-                <span class="text-xs font-bold uppercase tracking-widest text-kanmo-600">Kanmo HR</span>
-                <span class="block text-lg font-bold text-slate-900">Man Power Planning</span>
-            </a>
-            <nav class="mt-8 flex flex-wrap gap-2 lg:flex-col" aria-label="MPP navigation">
-                <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.dashboard') ? 'bg-kanmo-50 text-kanmo-700' : '' }}"
-                    href="{{ route('mpp.dashboard') }}">Dashboard</a>
-                @can('manage-mpp')
-                    <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.users.*') ? 'bg-kanmo-50 text-kanmo-700' : '' }}"
-                        href="{{ route('mpp.users.index') }}">User Management</a>
-                    <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.batches.*') ? 'bg-kanmo-50 text-kanmo-700' : '' }}"
-                        href="{{ route('mpp.batches.index') }}">Batch Management</a>
-                @endcan
-                @can('access-mpp-hod')
-                    <a class="kanmo-btn-ghost {{ request()->routeIs('mpp.hod.*') ? 'bg-kanmo-50 text-kanmo-700' : '' }}"
-                        href="{{ route('mpp.hod.index') }}">HOD Workspace</a>
-                @endcan
-                <a class="kanmo-btn-ghost" href="{{ route('home') }}">Application Portal</a>
-            </nav>
-        </aside>
-        <div class="min-w-0">
-            <header
-                class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-5 py-4 sm:px-8">
-                <span class="text-sm font-semibold text-slate-600">HR / MPP</span>
-                <div class="flex items-center gap-3 text-sm">
-                    <span>{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('mpp.logout') }}">@csrf <button class="kanmo-btn-secondary"
-                            type="submit">Sign out</button></form>
-                </div>
-            </header>
-            <main class="mx-auto max-w-7xl space-y-6 p-5 sm:p-8">
-                @if (session('success'))
-                    <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-                        {{ session('success') }}</div>
-                @endif
-                @yield('content')
-            </main>
-        </div>
+<body class="mpp-app">
+@php
+    $contextBatch = request()->route('batch');
+    $hrod = auth()->user()->can('manage-mpp');
+    $hod = auth()->user()->can('access-mpp-hod');
+@endphp
+<a class="mpp-skip" href="#mpp-content">Skip to content</a>
+<div class="mpp-frame">
+    <dialog aria-label="MPP navigation menu" class="mpp-drawer" id="mpp-drawer">
+        <button type="button" class="mpp-close" onclick="this.closest('dialog').close()">Close menu</button>
+        @include('mpp.layouts.navigation')
+    </dialog>
+    <div class="min-w-0">
+        <header class="mpp-topbar">
+            <button class="kanmo-btn-secondary mpp-menu" type="button" aria-haspopup="dialog" aria-controls="mpp-drawer" onclick="document.getElementById('mpp-drawer').showModal()">Menu</button>
+            <div class="mpp-desktop-nav">@include('mpp.layouts.navigation')</div>
+            <span class="mpp-mobile-brand">Manpower Planning</span>
+            <div class="mpp-account"><div><strong>{{ auth()->user()->name }}</strong><small>{{ collect([$hrod ? 'HROD' : null, $hod ? 'HOD' : null])->filter()->join(' / ') }}</small></div>
+            <form method="POST" action="{{ route('mpp.logout') }}">@csrf<button class="kanmo-btn-secondary">Sign out</button></form></div>
+        </header>
+        <main id="mpp-content" class="mpp-content space-y-6">
+            @if(session('success'))<p class="mpp-flash" role="status">{{ session('success') }}</p>@endif
+            <nav aria-label="Breadcrumb" class="mpp-breadcrumb"><a href="{{ route('mpp.dashboard') }}">MPP</a><span>/</span>{{ $contextBatch?->name ?? trim($__env->yieldContent('title')) }}</nav>
+            @yield('register-heading')
+            @if($contextBatch || request()->routeIs('mpp.dashboard', 'mpp.hod.index'))
+                <x-mpp.workflow-stepper :batch="$contextBatch" />
+            @endif
+            @if($contextBatch && $hrod && !request()->routeIs('mpp.hod.*'))
+                <nav class="mpp-tabs" aria-label="Batch navigation">
+                    @foreach(['mpp.batches.show' => 'Overview', 'mpp.positions.index' => 'Working positions', 'mpp.assignments.index' => 'HOD assignments', 'mpp.batches.submissions' => 'Submissions', 'mpp.batches.changes' => 'Baseline & audit'] as $route => $label)
+                        @if($contextBatch->published_at || !in_array($route, ['mpp.batches.submissions', 'mpp.batches.changes']))
+                            <a href="{{ route($route, $contextBatch) }}" @if(request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
+                        @endif
+                    @endforeach
+                </nav>
+            @endif
+            @yield('content')
+        </main>
     </div>
-</body>
-
-</html>
+</div>
+</body></html>

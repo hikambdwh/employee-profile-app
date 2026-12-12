@@ -85,7 +85,7 @@ class HodPositionController extends Controller
             'revision' => ['required', 'string', 'size:64'],
         ]));
         $changed = $service->change($batch, $request->user()->id, $position, $data, 'REPLACE');
-        return redirect()->route('mpp.hod.batches.show', $batch)->with('success', $changed ? 'Job holder updated.' : 'No changes made.');
+        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only(['assignment', 'type', 'division', 'page']))->with('success', $changed ? 'Job holder updated.' : 'No changes made.');
     }
 
     public function monthly(Request $request, Batch $batch, int $position, HodPositionService $service)
@@ -94,7 +94,7 @@ class HodPositionController extends Controller
             'revision' => ['required', 'string', 'size:64'],
         ]));
         $changed = $service->change($batch, $request->user()->id, $position, $data, 'UPDATE_MONTHLY');
-        return redirect()->route('mpp.hod.batches.show', $batch)->with('success', $changed ? 'Monthly planning updated.' : 'No changes made.');
+        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only(['assignment', 'type', 'division', 'page']))->with('success', $changed ? 'Monthly planning updated.' : 'No changes made.');
     }
 
     public function destroy(Request $request, Batch $batch, int $position, HodPositionService $service)
@@ -105,6 +105,6 @@ class HodPositionController extends Controller
             'acknowledge' => ['accepted'],
         ]);
         $service->delete($batch, $request->user()->id, $position, $data);
-        return redirect()->route('mpp.hod.batches.show', $batch)->with('success', 'Position removed from planning. History preserved.');
+        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only(['assignment', 'type', 'division', 'page']))->with('success', 'Position removed from planning. History preserved.');
     }
 }

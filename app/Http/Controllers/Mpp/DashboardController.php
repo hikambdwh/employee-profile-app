@@ -11,7 +11,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         if (!$request->user()->can('manage-mpp')) {
-            return redirect()->route('mpp.hod.index');
+            return redirect()->route('mpp.hod.index', $request->only('workflow_batch'));
         }
 
         $stats = [
