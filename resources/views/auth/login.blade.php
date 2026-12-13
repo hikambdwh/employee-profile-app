@@ -1,4 +1,5 @@
-<x-layout title="Login">
+@php($isMpp = $isMpp ?? false)
+<x-layout :title="$isMpp ? 'MPP Login' : 'Login'">
     <div class="relative min-h-screen overflow-hidden bg-slate-50">
         <div
             aria-hidden="true"
@@ -37,7 +38,7 @@
 
                         <div>
                             <p class="text-xl font-extrabold tracking-wide">Kanmo Group</p>
-                            <p class="mt-1 text-sm text-white/75">Employee Profile Completion</p>
+                            <p class="mt-1 text-sm text-white/75">{{ $isMpp ? 'Man Power Planning' : 'Employee Profile Completion' }}</p>
                         </div>
                     </div>
 
@@ -45,7 +46,7 @@
                         <span
                             class="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold tracking-[0.14em] text-white/90 backdrop-blur"
                         >
-                            EMPLOYEE PROFILE COMPLETION
+                            {{ $isMpp ? 'MAN POWER PLANNING' : 'EMPLOYEE PROFILE COMPLETION' }}
                         </span>
 
                         <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight">
@@ -53,8 +54,13 @@
                         </h1>
 
                         <p class="mt-4 max-w-md text-sm leading-7 text-white/80">
-                            Access the employee completion dashboard, manage employee data,
-                            and monitor profile progress securely in one place.
+                            @if($isMpp)
+                                Prepare annual manpower plans, update your division's positions,
+                                and monitor planning progress in one secure workspace.
+                            @else
+                                Access the employee completion dashboard, manage employee data,
+                                and monitor profile progress securely in one place.
+                            @endif
                         </p>
                     </div>
                 </div>
@@ -75,7 +81,7 @@
 
                         <div>
                             <p class="text-base font-extrabold text-slate-900">Kanmo Group</p>
-                            <p class="text-xs text-slate-500">Employee Data Completion</p>
+                            <p class="text-xs text-slate-500">{{ $isMpp ? 'Man Power Planning' : 'Employee Data Completion' }}</p>
                         </div>
                     </div>
 
@@ -86,7 +92,7 @@
                             </p>
 
                             <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-                                Log in to your account
+                                {{ $isMpp ? 'Log in to MPP' : 'Log in to your account' }}
                             </h2>
 
                             <p class="mt-2 text-sm leading-6 text-slate-500">
@@ -146,7 +152,7 @@
 
                         <form
                             method="POST"
-                            action="{{ route('login') }}"
+                            action="{{ route($isMpp ? 'mpp.login.store' : 'login') }}"
                             class="mt-8 space-y-5"
                             data-login-form
                         >
@@ -355,8 +361,13 @@
                             </p>
                         </div>
 
+                        <div class="mt-6 text-center text-sm">
+                            <a href="{{ route($isMpp ? 'login' : 'mpp.login') }}" class="font-semibold text-orange-700 underline underline-offset-4">
+                                {{ $isMpp ? 'Go to Profile Completion login' : 'Go to Man Power Planning login' }}
+                            </a>
+                        </div>
                         <p class="mt-7 text-center text-[11px] text-slate-400">
-                            Kanmo Group · Employee Profile Completion
+                            Kanmo Group · {{ $isMpp ? 'Man Power Planning' : 'Employee Profile Completion' }}
                         </p>
                     </div>
                 </div>

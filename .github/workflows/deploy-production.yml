@@ -59,6 +59,16 @@ jobs:
           BASE: ${{ secrets.HOSTINGER_BASE_PATH }}
         run: |
           ssh hostinger-deploy "cd '$BASE/apps/kanmo-epc' && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader"
+      - name: Run database migrations
+        env:
+          BASE: ${{ secrets.HOSTINGER_BASE_PATH }}
+        run: |
+          ssh hostinger-deploy "
+            cd '$BASE/apps/kanmo-epc' &&
+            php artisan config:clear &&
+            php artisan migrate --force &&
+            php artisan migrate:status
+          "
       - name: Copy manifest and assets to Laravel
         env:
           BASE: ${{ secrets.HOSTINGER_BASE_PATH }}

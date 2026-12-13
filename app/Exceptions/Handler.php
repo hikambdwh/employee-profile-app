@@ -23,6 +23,12 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
+        $this->renderable(function (\Symfony\Component\HttpKernel\Exception\HttpException $exception, $request) {
+            if ($exception->getStatusCode() === 409 && $request->routeIs('mpp.*') && !$request->expectsJson()) {
+                return response()->view('mpp.conflict', ['message' => $exception->getMessage()], 409);
+            }
+        });
+
         $this->reportable(function (Throwable $e) {
             //
         });
