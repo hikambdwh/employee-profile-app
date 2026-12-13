@@ -122,7 +122,7 @@ class HodPositionService
             $this->ensureSharedScopeOpen($batch, $type, $name);
             $identity = $this->identity($data);
             $fields = $type === 'HO'
-                ? ['job_code', 'cost_center', 'pnl_mapping', 'department', 'brand', 'job_grade', 'reporting_manager', 'job_title', 'remarks']
+                ? ['hod_name', 'job_code', 'cost_center', 'pnl_mapping', 'department', 'brand', 'job_grade', 'reporting_manager', 'job_title', 'remarks']
                 : ['division', 'store_code', 'store_status', 'mall', 'employee_status', 'job_title', 'remarks'];
             $details = array_intersect_key($data, array_flip($fields));
 
@@ -137,7 +137,7 @@ class HodPositionService
                 }
                 $details['job_code'] = $code;
                 $details['division'] = $name;
-                $details['employment_type'] = $identity['is_vacant'] ? 'Vacant' : 'Existing';
+                $details['employment_type'] = $data['employment_type'] ?? ($identity['is_vacant'] ? 'Vacant' : 'Existing');
             } else {
                 foreach (['division', 'store_code', 'job_title'] as $field) {
                     if (trim((string) ($details[$field] ?? '')) === '') {
@@ -158,9 +158,8 @@ class HodPositionService
         }, 3);
     }
 
-    private function planningChanges(Batch $batch, int $userId, Position $position, array $cells): array
+    private function validateCells(string $type, array $cells): array
     {
-        $type = $position->position_type;
         $allowed = array_merge(PlanningWorkbook::FIELDS[$type], Position::MONTHS, ['remarks', 'job_title']);
         $limits = ['hod_name' => 150, 'job_code' => 100, 'employment_type' => 50, 'cost_center' => 150,
             'pnl_mapping' => 100, 'employee_name' => 200, 'employee_id' => 20, 'division' => 150,
@@ -182,6 +181,31 @@ class HodPositionService
             $changes[$field] = in_array($field, Position::MONTHS, true)
                 ? match ($value) { 'Y' => true, 'N' => false, default => null } : $value;
         }
+        return $changes;
+    }
+
+    public function addFromWorkbook(Batch $batch, int $userId, string $type, array $values): Position
+    {
+        $this->validateCells($type, $values);
+        $scope = trim((string) $values[$type === 'HO' ? 'division' : 'brand']);
+        $assignment = $batch->assignments()->where('user_id', $userId)->where('scope_type', $type)
+            ->whereRaw('UPPER(TRIM(division)) = ?', [mb_strtoupper($scope)])->first();
+        abort_unless($assignment, 403, 'Choose a division/brand assigned to you.');
+
+        $vacant = strcasecmp(trim((string) $values['employee_name']), 'VACANT') === 0;
+        if ($type === 'HO' && filled($values['employment_type'])
+            && (strcasecmp(trim($values['employment_type']), 'Vacant') === 0) !== $vacant) {
+            throw ValidationException::withMessages(['employment_type' => 'Check Type and Name for this vacant or filled position.']);
+        }
+        return $this->add($batch, $userId, $values + [
+            'assignment_id' => $assignment->id, 'holder_status' => $vacant ? 'vacant' : 'filled',
+        ]);
+    }
+
+    private function planningChanges(Batch $batch, int $userId, Position $position, array $cells): array
+    {
+        $type = $position->position_type;
+        $changes = $this->validateCells($type, $cells);
         $scope = $type === 'HO' ? 'division' : 'brand';
         if (array_key_exists($scope, $changes)) {
             $name = mb_strtoupper(trim((string) $changes[$scope]));

@@ -123,13 +123,13 @@ class HodPositionController extends Controller
     {
         $request->validate(['workbook' => ['required', 'file', 'mimes:xlsx', 'max:20480']]);
         try {
-            $count = $workbook->import($request->file('workbook')->getRealPath(), $batch, $request->user()->id);
+            $result = $workbook->import($request->file('workbook')->getRealPath(), $batch, $request->user()->id);
         } catch (\DomainException $e) {
             throw ValidationException::withMessages(['workbook' => $e->getMessage()]);
         } catch (\PhpOffice\PhpSpreadsheet\Exception | \Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             throw ValidationException::withMessages(['workbook' => 'Unable to apply this workbook. Download a fresh copy and retry.']);
         }
-        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only('type', 'assignment'))->with('success', "$count planning positions updated.");
+        return redirect()->route('mpp.hod.batches.show', [$batch] + $request->only('type', 'assignment'))->with('success', "{$result['added']} positions added, {$result['updated']} updated.");
     }
 
     public function destroy(Request $request, Batch $batch, int $position, HodPositionService $service)

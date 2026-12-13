@@ -67,10 +67,8 @@ class PlanningWorkbook
             $cell->setValue(Date::formattedPHPToExcel($year, $index + 1, 1));
             $cell->getStyle()->getNumberFormat()->setFormatCode('mmm-yy');
         }
-        $meta = count($labels) + 13;
-        $metaColumn = Coordinate::stringFromColumnIndex($meta);
-        $sheet->setCellValue($metaColumn.$header, 'MPP row reference');
-        $sheet->getColumnDimension($metaColumn)->setVisible(false);
+        $lastColumn = Coordinate::stringFromColumnIndex(count($labels) + 12);
+        $snapshot = [];
         $row = $header;
         foreach ($rows as $position) {
             ++$row;
@@ -87,36 +85,133 @@ class PlanningWorkbook
                     $cell->setValueExplicit($value, DataType::TYPE_STRING);
                 }
             }
-            $reference = [$batchId, $user, $type, $position->id, $this->positions->revision($position), $this->digest($values)];
-            $sheet->setCellValueExplicit($metaColumn.$row, Crypt::encryptString(json_encode($reference)), DataType::TYPE_STRING);
+            $snapshot[$this->identityKey($type, $values)][] = [
+                $position->id, $this->positions->revision($position), $this->digest($values),
+                $type === 'STORE' ? $this->storeRoleKey($values) : null,
+            ];
         }
-        $sheet->setAutoFilter("A$header:$metaColumn$row");
+        // Workbook properties travel with the file when the user sorts, inserts or moves rows.
+        $payload = Crypt::encryptString(json_encode([$batchId, $user, $type, $snapshot], JSON_THROW_ON_ERROR));
+        $properties = $sheet->getParent()->getProperties();
+        $chunks = str_split($payload, 240);
+        $properties->setCustomProperty("MPP-$type-count", count($chunks));
+        foreach ($chunks as $i => $chunk) {
+            $properties->setCustomProperty("MPP-$type-$i", $chunk);
+        }
+        $sheet->setAutoFilter("A$header:$lastColumn$row");
         $sheet->freezePane('A'.($header + 1));
-        $sheet->getStyle("A$header:$metaColumn$header")->getFont()->setBold(true);
+        $sheet->getStyle("A$header:$lastColumn$header")->getFont()->setBold(true);
         foreach ($labels as $i => $label) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i + 1))->setWidth(max(18, strlen($label) + 3));
         }
     }
 
-    public function import(string $path, Batch $batch, int $user): int
+    private function identityKey(string $type, array $values): string
+    {
+        $parts = $type === 'HO' ? [$values['job_code']] : [
+            $values['brand'], $values['store_code'], $values['job_title'],
+            $values['employee_id'] ?? $values['employee_name'],
+        ];
+        return $this->digest(array_map(fn ($v) => mb_strtoupper(trim((string) $v)), $parts));
+    }
+
+    private function storeRoleKey(array $values): string
+    {
+        return $this->digest(array_map(fn ($field) => mb_strtoupper(trim((string) $values[$field])),
+            ['brand', 'store_code', 'job_title']));
+    }
+
+    // Resolve holder replacements after exact matches so a new hire in an occupied role
+    // never replaces an existing row that is still present elsewhere in the worksheet.
+    private function resolveStoreHolders(array &$edits, array $snapshot, array $seen): void
+    {
+        $remaining = [];
+        foreach ($snapshot as $matches) {
+            foreach ($matches as $entry) {
+                if (!isset($seen[$entry[0]]) && isset($entry[3])) {
+                    $remaining[$entry[3]][] = $entry;
+                }
+            }
+        }
+        $incoming = [];
+        foreach ($edits as $index => [$id, , $values, , $type]) {
+            if ($id === null && $type === 'STORE') $incoming[$this->storeRoleKey($values)][] = $index;
+        }
+        foreach ($incoming as $role => $indices) {
+            $candidates = $remaining[$role] ?? [];
+            if (!$candidates) continue;
+            if (count($candidates) !== 1 || count($indices) !== 1) {
+                $label = $edits[$indices[0]][3];
+                throw new DomainException("$label: several Store rows could match this change. Keep existing rows when adding staff, or replace the holder in MPP.");
+            }
+            [$edits[$indices[0]][0], $edits[$indices[0]][1]] = $candidates[0];
+        }
+    }
+
+    private function snapshot(Spreadsheet $book, string $type, Batch $batch, int $user): array
+    {
+        $properties = $book->getProperties();
+        $count = (int) $properties->getCustomPropertyValue("MPP-$type-count");
+        if (!$count) return [];
+        if ($count < 1 || $count > 50000) throw new DomainException('Invalid workbook. Download a fresh copy.');
+        $payload = '';
+        for ($i = 0; $i < $count; $i++) {
+            $payload .= $properties->getCustomPropertyValue("MPP-$type-$i");
+        }
+        try {
+            $data = json_decode(Crypt::decryptString($payload), true);
+        } catch (DecryptException) {
+            throw new DomainException('Workbook information could not be verified. Download a fresh copy.');
+        }
+        if (!is_array($data) || array_slice($data, 0, 3) !== [$batch->id, $user, $type]) {
+            throw new DomainException('Use the workbook downloaded for this batch and account.');
+        }
+        return $data[3];
+    }
+
+    public function import(string $path, Batch $batch, int $user): array
     {
         $this->positions->assertVisible($batch, $user);
         abort_unless($this->positions->canEdit($batch, $user), 409, 'Planning is locked.');
         $edits = $this->readEdits($path, $batch, $user);
+        usort($edits, fn ($a, $b) => ($a[0] === null) <=> ($b[0] === null));
         return DB::transaction(function () use ($edits, $batch, $user) {
-            $count = 0;
-            foreach ($edits as [$id, $revision, $values, $label]) {
+            Batch::query()->lockForUpdate()->findOrFail($batch->id);
+            $added = $updated = 0;
+            $known = null;
+            foreach ($edits as [$id, $revision, $values, $label, $type]) {
                 try {
+                    if ($id === null) {
+                        if ($known === null) {
+                            $known = [];
+                            foreach (Position::query()->forHod($user, $batch->id)->lazyById() as $existing) {
+                                $existingValues = $this->values($existing);
+                                $known[$existing->position_type][$this->identityKey($existing->position_type, $existingValues)][] = $this->digest($existingValues);
+                            }
+                        }
+                        $key = $this->identityKey($type, $values);
+                        $digest = $this->digest($values);
+                        $matches = $known[$type][$key] ?? [];
+                        if (in_array($digest, $matches, true)) continue;
+                        if ($matches) {
+                            throw new DomainException("$label: this position already exists. Download the latest workbook and edit its existing row.");
+                        }
+                        $this->positions->addFromWorkbook($batch, $user, $type, $values);
+                        $known[$type][$key][] = $digest;
+                        $added++;
+                        continue;
+                    }
                     $current = $this->values($this->positions->position($batch, $user, $id));
                     $cells = array_filter($values, fn ($v, $k) => $current[$k] !== $v, ARRAY_FILTER_USE_BOTH);
-                    $count += (int) $this->positions->change($batch, $user, $id, compact('revision', 'cells'), 'UPDATE_POSITION');
+                    if (!$cells) continue;
+                    $updated += (int) $this->positions->change($batch, $user, $id, compact('revision', 'cells'), 'UPDATE_POSITION');
                 } catch (ValidationException $e) {
                     throw new DomainException("$label: ".collect($e->errors())->flatten()->first());
                 } catch (HttpExceptionInterface $e) {
                     throw new DomainException("$label: ".($e->getMessage() ?: 'Position unavailable. Download again.'));
                 }
             }
-            return $count;
+            return compact('added', 'updated');
         }, 3);
     }
 
@@ -153,6 +248,7 @@ class PlanningWorkbook
         try {
             $edits = [];
             $seen = [];
+            $legacyRows = [];
             foreach (self::SHEETS as $type => [$title, $header, $labels]) {
                 $sheet = $book->getSheetByName($title);
                 if (!$sheet) {
@@ -161,32 +257,70 @@ class PlanningWorkbook
                 $this->parser->validateHeaders($sheet, $header, $labels, $batch->year);
                 $fields = array_merge(self::FIELDS[$type], Position::MONTHS);
                 $meta = count($fields) + 1;
-                if ($sheet->getCell([$meta, $header])->getValue() !== 'MPP row reference') {
-                    throw new DomainException("Missing row references in $title. Use a fresh MPP download.");
-                }
+                $legacy = $sheet->getCell([$meta, $header])->getValue() === 'MPP row reference';
+                $snapshot = $this->snapshot($book, $type, $batch, $user);
                 $last = $sheet->getHighestDataRow();
                 for ($row = $header + 1; $row <= $last; $row++) {
                     $values = $this->readRow($sheet, $fields, $row);
-                    $token = $sheet->getCell([$meta, $row])->getValue();
-                    if (!$token && !array_filter($values, fn ($v) => $v !== null)) {
+                    if (!array_filter($values, fn ($v) => $v !== null)) continue;
+                    $label = "$title row $row";
+                    $token = $legacy ? $sheet->getCell([$meta, $row])->getValue() : null;
+                    if (!$token) {
+                        $matches = $snapshot[$this->identityKey($type, $values)] ?? [];
+                        $digest = $this->digest($values);
+                        if (count($matches) > 1) {
+                            foreach ($matches as [$candidate, , $hash]) {
+                                if (!isset($seen[$candidate]) && $digest === $hash) {
+                                    $seen[$candidate] = true;
+                                    continue 2;
+                                }
+                            }
+                            throw new DomainException("$label: multiple positions match this row. Edit this position in MPP.");
+                        }
+                        [$id, $revision, $original] = $matches[0] ?? [null, null, null];
+                        if ($id !== null && isset($seen[$id])) {
+                            throw new DomainException("$label: duplicate position. Check the job code or Store position details.");
+                        }
+                        if ($id !== null) $seen[$id] = true;
+                        if ($original !== $digest) $edits[] = [$id, $revision, $values, $label, $type];
                         continue;
                     }
                     try {
                         $ref = json_decode(Crypt::decryptString((string) $token), true);
                     } catch (DecryptException) {
-                        throw new DomainException("$title row $row: missing or invalid row reference. Add new positions in MPP.");
+                        throw new DomainException("$title row $row: unable to verify this row. Download a fresh workbook.");
                     }
-                    if (!is_array($ref) || count($ref) !== 6 || [$batch->id, $user, $type] !== array_slice($ref, 0, 3) || isset($seen[$ref[3]])) {
-                        throw new DomainException("$title row $row: duplicate or incompatible row reference.");
+                    if (!is_array($ref) || count($ref) !== 6 || [$batch->id, $user, $type] !== array_slice($ref, 0, 3)) {
+                        throw new DomainException("$label: use a workbook from this batch and account.");
                     }
-                    $seen[$ref[3]] = true;
-                    if ($this->digest($values) !== $ref[5]) {
-                        $edits[] = [$ref[3], $ref[4], $values, "$title row $row"];
-                    }
+                    $legacyRows[$ref[3]][] = [$ref, $values, $label, $type];
                 }
+                if ($type === 'STORE') $this->resolveStoreHolders($edits, $snapshot, $seen);
             }
         } finally {
             $book->disconnectWorksheets();
+        }
+        foreach ($legacyRows as $rows) {
+            $originalKey = null;
+            if (count($rows) > 1) {
+                foreach ($rows as [$ref, $values, , $type]) {
+                    if ($this->digest($values) === $ref[5]) $originalKey = $this->identityKey($type, $values);
+                }
+                if ($originalKey === null) {
+                    throw new DomainException($rows[0][2].': copied rows cannot be distinguished. Download the current workbook and paste the planning cells again.');
+                }
+            }
+            foreach ($rows as [$ref, $values, $label, $type]) {
+                if ($this->digest($values) === $ref[5]) continue;
+                if ($originalKey !== null) {
+                    if ($this->identityKey($type, $values) === $originalKey) {
+                        throw new DomainException("$label: the same position appears twice with different values.");
+                    }
+                    $edits[] = [null, null, $values, $label, $type];
+                } else {
+                    $edits[] = [$ref[3], $ref[4], $values, $label, $type];
+                }
+            }
         }
         return $edits;
     }

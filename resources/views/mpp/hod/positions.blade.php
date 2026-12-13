@@ -28,7 +28,7 @@
                 <form method="POST" enctype="multipart/form-data" action="{{ route('mpp.hod.positions.upload', [$batch, 'type' => $activeType, 'assignment' => $filters['assignment'] ?? null]) }}">
                     @csrf
                     <h2 id="upload-workbook-title" class="text-lg font-semibold">Upload Excel</h2>
-                    <p id="workbook-help">Choose the planning workbook you downloaded from MPP. Keep row references when sorting. Add new positions in MPP.</p>
+                    <p id="workbook-help">Edit a downloaded row or add a new row on the HO or Store sheet. HO uses the job code. Store uses brand, store code, budgeted title and NIP (or holder name if NIP is blank).</p>
                     <div>
                         <label for="planning-workbook" class="kanmo-label">Planning workbook (.xlsx)</label>
                         <input id="planning-workbook" class="block w-full" type="file" name="workbook" accept=".xlsx" required autofocus
